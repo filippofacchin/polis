@@ -1326,8 +1326,13 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ---------- mappa: globo ---------- */
 $('cats').innerHTML=cats.map(c=>`<button class="pill sm" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')+'<button class="pill sm" data-space aria-pressed="false">Spazio</button>';
-$('places').innerHTML=[...Object.values(news).map(n=>n.n),...cities.map(c=>c.n),'Spazio'].map(n=>`<option value="${n}">`).join('');
 const fit=items=>items.filter(x=>cat==='Tutti'||x[2]===cat);
+// elenco sotto alla ricerca: con una categoria scelta contiene solo gli Stati che ne hanno notizie, con Spazio solo Spazio
+function drawPlaces(){
+ const names=Object.values(news).filter(n=>fit(n.items).length).map(n=>n.n).sort((a,b)=>a.localeCompare(b,'it'));
+ const list=G.back?['Spazio']:cat==='Tutti'?[...names,...cities.map(c=>c.n),'Spazio']:names;
+ $('places').innerHTML=list.map(n=>`<option value="${n}">`).join('');
+}
 // ogni categoria ha la sua palette: bg sfondo, disc sagoma ondulata dietro al globo, sea mare a tinta piatta, land Paesi con notizie
 const LOOK={
  Tutti:{bg:'#ffd21f',disc:'#ff7a2f',sea:'#3a22b8',land:['#ffd21f','#ff6fb5','#b9f23a','#4fc3ff','#ff7a2f','#b18cff']},
@@ -1509,6 +1514,7 @@ function stat(){
 }
 // il tasto acceso: la categoria scelta, oppure Spazio mentre si segue il satellite
 function chips(){
+ drawPlaces();
  const l=$('cats');let on;l.querySelectorAll('button').forEach(b=>{const x=G.back?b.dataset.space!=null:b.dataset.cat===cat;b.setAttribute('aria-pressed',x);if(x)on=b});
  if(on)l.scrollTo({left:on.offsetLeft-(l.clientWidth-on.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'});
 }
@@ -1576,7 +1582,7 @@ function tap([x,y]){
  if(f)showCountry(f.id);else closePop();
 }
 
-$('cats').addEventListener('click',e=>{if(e.target.closest('[data-space]'))return showSpace();const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;setCat();chips();snap()});
+$('cats').addEventListener('click',e=>{if(e.target.closest('button'))$('mq').value='';if(e.target.closest('[data-space]'))return showSpace();const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;setCat();chips();snap()});
 function findPlace(){
  const v=$('mq').value.trim().toLowerCase();if(!v)return;
  if(/^(spazio|satellite)$/.test(v))return showSpace();
