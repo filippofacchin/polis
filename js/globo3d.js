@@ -185,13 +185,13 @@ function make(cv,shapes,colors){
  // satellite: orbita inclinata, fissa rispetto alla Terra
  const ORB=1.17,INC=.5;
  const orbit=a=>[ORB*Math.cos(a),ORB*Math.sin(INC)*Math.sin(a),ORB*Math.cos(INC)*Math.sin(a)];
- const fade=G=>Math.max(0,Math.min(1,(2-G.k)/.6));
- function satellite(G,t){
-  const m=camera(G),v=tip(m,turn(m,orbit(t*.32))),c=tip(m,[0,0,0]),D=m.cam[1],d=[v[0],v[1],v[2]-D],l=Math.hypot(...d),u=d.map(x=>x/l),o=[-c[0],-c[1],D-c[2]],b=u[0]*o[0]+u[1]*o[1]+u[2]*o[2],q=b*b-(o[0]*o[0]+o[1]*o[1]+o[2]*o[2]-1);
+ const fade=G=>G.follow?1:Math.max(0,Math.min(1,(2-G.k)/.6));
+ function satellite(G){
+  const m=camera(G),v=tip(m,turn(m,orbit(G.orb))),c=tip(m,[0,0,0]),D=m.cam[1],d=[v[0],v[1],v[2]-D],l=Math.hypot(...d),u=d.map(x=>x/l),o=[-c[0],-c[1],D-c[2]],b=u[0]*o[0]+u[1]*o[1]+u[2]*o[2],q=b*b-(o[0]*o[0]+o[1]*o[1]+o[2]*o[2]-1);
   const [x,y]=toScreen(G,m,v);return {x,y,on:fade(G)>.5&&!(q>0&&-b-Math.sqrt(q)<l)};
  }
- function solid(m,t,f){
-  const a=t*.32,P=orbit(a),n=unit(P),e=orbit(a+.01),T=unit(e.map((x,i)=>x-P[i])),Q=cross(n,T),w=.5*Math.sin(t*.6),X=T.map((x,i)=>x*Math.cos(w)+Q[i]*Math.sin(w)),Y=Q.map((x,i)=>x*Math.cos(w)-T[i]*Math.sin(w)),out=[];
+ function solid(m,t,f,orb){
+  const a=orb,P=orbit(a),n=unit(P),e=orbit(a+.01),T=unit(e.map((x,i)=>x-P[i])),Q=cross(n,T),w=.5*Math.sin(t*.6),X=T.map((x,i)=>x*Math.cos(w)+Q[i]*Math.sin(w)),Y=Q.map((x,i)=>x*Math.cos(w)-T[i]*Math.sin(w)),out=[];
   const put=(p,k)=>{const v=tip(m,turn(m,P.map((c,i)=>c+f*(X[i]*p[0]+Y[i]*p[1]+n[i]*p[2]))));out.push(v[0],v[1],v[2],k[0],k[1],k[2])};
   const box=(c,h,k)=>[[0,1,2],[1,2,0],[2,0,1]].forEach(([i,j,l])=>[-1,1].forEach(s=>{const N=[0,0,0];N[i]=s;const wn=tip({cam:[0,0,m.cam[2],m.cam[3]]},turn(m,[0,1,2].map(z=>X[z]*N[0]+Y[z]*N[1]+n[z]*N[2]))),g=.82+.2*Math.max(0,wn[0]*L[0]+wn[1]*L[1]+wn[2]*L[2]),K=k.map(v=>v*g);
    [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([p,q])=>{const v=[...c];v[i]+=s*h[i];v[j]+=p*h[j];v[l]+=q*h[l];put(v,K)})}));
@@ -218,9 +218,9 @@ function make(cv,shapes,colors){
   }
   const fd=fade(G);
   if(fd>0){
-   const a=[];for(let j=1;j<46;j++){const p=orbit(t*.32-j*.028),y=Math.asin(p[1]/ORB),x=Math.atan2(p[0],p[2]);a.push(x,y,ORB,-Math.max(.8,3.4-j*.06)*fd)}
+   const a=[];for(let j=1;j<46;j++){const p=orbit(G.orb-j*.028),y=Math.asin(p[1]/ORB),x=Math.atan2(p[0],p[2]);a.push(x,y,ORB,-Math.max(.8,3.4-j*.06)*fd)}
    view(r.pin,G,m);gl.uniform1f(r.pin.u.uDpr,cv.height/G.h);gl.bindVertexArray(r.gPin.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gPin.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,a.length/4);
-   const b=solid(m,t,fd);view(r.solid,G,m);gl.bindVertexArray(r.gSolid.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gSolid.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,b.length/6);
+   const b=solid(m,t,fd,G.orb);view(r.solid,G,m);gl.bindVertexArray(r.gSolid.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gSolid.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,b.length/6);
   }
   if(marks.length){
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);

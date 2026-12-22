@@ -172,7 +172,7 @@ a{color:inherit;font-weight:700}
 @media(max-height:700px){.pin{padding-top:56px;padding-bottom:84px}.fin>span{min-height:230px}.page h2{font-size:31px;margin-bottom:12px}}
 
 /* ---------- parole ---------- */
-#v-words{background:var(--lime)}
+#v-words{--w:var(--yel);background:var(--w);transition:background-color .3s}
 .pad{flex:1;overflow-y:auto;padding:10px 16px 24px;-webkit-overflow-scrolling:touch}
 .sub{margin:0 0 14px}
 .search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:0 16px}
@@ -181,16 +181,16 @@ a{color:inherit;font-weight:700}
 .search:focus-within{outline:3px solid var(--k)}
 #gcats{margin-top:10px}
 #gcats .pill{background:#fff;color:var(--k)}
-#gcats .pill[aria-pressed=true]{background:var(--k);color:var(--lime)}
+#gcats .pill[aria-pressed=true]{background:var(--k);color:var(--w)}
 #gcount{margin:18px 0 0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1}
 #gcount b{font-size:84px;font-weight:900;letter-spacing:-.075em;line-height:.8;margin-left:-.04em;padding-right:.04em}
 #list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
-#list button{width:100%;text-align:left;background:#fff;border-radius:20px;padding:14px 16px;display:block}
-#list b{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.2;display:flex;justify-content:space-between;gap:8px}
-#list b i{font-style:normal}
+#list button{width:100%;text-align:left;background:color-mix(in srgb,var(--w) 20%,#fff);border-radius:20px;padding:12px 12px 12px 16px;display:block}
+#list b{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#list b i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--w);color:var(--k);display:grid;place-items:center;font-size:20px;line-height:1;letter-spacing:0;font-style:normal}
 #list span{display:none;margin-top:6px}
 #list .open{background:var(--k);color:#fff}
-#list .open b{color:var(--lime);font-size:26px;font-weight:900;line-height:1}
+#list .open b{color:var(--w);font-size:26px;font-weight:900;line-height:1}
 #list .open span{display:block}
 .empty{text-align:center;padding:24px 0}
 
@@ -1240,12 +1240,15 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- parole ---------- */
 let gcat='Tutte';
-function drawGcats(){$('gcats').innerHTML=gcats.map(c=>`<button class="pill sm" data-gcat="${c}" aria-pressed="${c===gcat}">${c}</button>`).join('')}
+// ogni categoria ha il suo colore: riempie lo schermo e, in "Tutte", distingue le parole
+const WORDS={Tutte:PAL.giallo,'Stato e istituzioni':PAL.viola,'Parlamento e leggi':PAL.rosa,'Elezioni e partiti':'#ff6b5e',Giustizia:'#ffbd8f','Tasse e bolli':PAL.verde,Economia:PAL.lime,'Lavoro e diritti':PAL.arancio,'Europa e mondo':PAL.cielo,'Media e attualità':'#5fe6e0'};
+const wordOf=c=>WORDS[c]||PAL.giallo;
+function drawGcats(){$('v-words').style.setProperty('--w',wordOf(gcat));$('gcats').innerHTML=gcats.map(c=>`<button class="pill sm" data-gcat="${c}" aria-pressed="${c===gcat}">${c}</button>`).join('')}
 function drawList(){
  const q=$('q').value.trim().toLowerCase();
  const rows=glos.filter(g=>(gcat==='Tutte'||g[2]===gcat)&&(!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q)));
  $('gcount').innerHTML=`<b>${rows.length}</b> ${rows.length===1?'parola':'parole'}`;
- $('list').innerHTML=rows.length?rows.map(g=>`<li><button aria-expanded="false"><b>${g[0]}<i>+</i></b><span>${g[1]}</span></button></li>`).join(''):'<li class="empty">Nessuna parola trovata.</li>';
+ $('list').innerHTML=rows.length?rows.map(g=>`<li style="--w:${wordOf(g[2])}"><button aria-expanded="false"><b>${g[0]}<i>+</i></b><span>${g[1]}</span></button></li>`).join(''):'<li class="empty">Nessuna parola trovata.</li>';
 }
 drawGcats();
 $('gcats').addEventListener('click',e=>{const b=e.target.closest('[data-gcat]');if(!b)return;gcat=b.dataset.gcat;drawGcats();drawList()});
@@ -1292,10 +1295,10 @@ function openPop(title,sub,items,none){
  $('mapwrap').classList.add('open');
  $('popx').onclick=()=>closePop();
 }
-function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remove('open');G.sel=null;G.pin=-1;wake()}
+function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remove('open');G.sel=null;G.pin=-1;if(G.back)flyTo([-G.lam,-G.phi],G.back);G.follow=G.back=0;wake()}
 
 /* stato del globo */
-const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16};
+const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16,orb:0,follow:0,back:0,up:0};
 const KMIN=.8,KMAX=9;
 const shapes=typeof Geo!=='undefined'&&window.WORLD?Geo.feature(WORLD,WORLD.objects.countries).features:[];
 shapes.forEach((f,i)=>{f.mid=Geo.geoCentroid(f);
@@ -1331,7 +1334,7 @@ function measure(){
  const d=Math.min(devicePixelRatio||1,G.cap);
  if(r.width!==G.w||r.height!==G.h||cv.width!==Math.round(r.width*d)){G.w=r.width;G.h=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);G.d=d}
  G.top=$('mapwrap').getBoundingClientRect().top-r.top;
- G.cx=G.w/2;G.r=radius();G.cy=Math.max(G.top+G.r*1.12+14,G.top+(G.h-G.top)*.38);
+ G.cx=G.w/2;G.r=radius();G.cy0=Math.max(G.top+G.r*1.12+14,G.top+(G.h-G.top)*.38);G.cy=G.cy0-G.up;
  return true;
 }
 function aim(){proj.scale(radius()*G.k).translate([G.cx,G.cy]).rotate([G.lam,G.phi])}
@@ -1352,15 +1355,15 @@ function icons(){
  shown=new Set(out.map(m=>m.id));return G.marks=out;
 }
 /* il satellite: il disegno è nel globo 3D, qui c'è il pulsante che lo segue */
-function satellite(t){
+function satellite(){
  let p;
- if(R3)p=R3.satellite(G,t);
- else{const a=t*.32,o=1.2,y=o*Math.sin(.5)*Math.sin(a),l=Math.atan2(Math.cos(a),Math.cos(.5)*Math.sin(a))+G.lam/57.3,c=Math.sqrt(o*o-y*y),th=-G.phi/57.3,X=c*Math.sin(l),Z=c*Math.cos(l),Y=y*Math.cos(th)-Z*Math.sin(th),z=y*Math.sin(th)+Z*Math.cos(th),q=radius()*G.k;p={x:G.cx+X*q,y:G.cy-Y*q,on:G.k<1.7&&(z>0||Math.hypot(X,Y)>1.04)}}
- const b=$('sat').style;b.visibility=p.on?'visible':'hidden';if(p.on)b.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+ if(R3)p=R3.satellite(G);
+ else{const a=G.orb,o=1.2,y=o*Math.sin(.5)*Math.sin(a),l=Math.atan2(Math.cos(a),Math.cos(.5)*Math.sin(a))+G.lam/57.3,c=Math.sqrt(o*o-y*y),th=-G.phi/57.3,X=c*Math.sin(l),Z=c*Math.cos(l),Y=y*Math.cos(th)-Z*Math.sin(th),z=y*Math.sin(th)+Z*Math.cos(th),q=radius()*G.k;p={x:G.cx+X*q,y:G.cy-Y*q,on:(G.follow||G.k<1.7)&&(z>0||Math.hypot(X,Y)>1.04)}}
+ G.sat=p;const b=$('sat').style;b.visibility=p.on?'visible':'hidden';if(p.on)b.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
 }
 $('sat').classList.toggle('flat',!R3);
 function draw(t){
- $('v-map').classList.toggle('deep',G.k>1.12);if(!R3)aim();satellite(t);
+ $('v-map').classList.toggle('deep',G.k>1.12);if(!R3)aim();satellite();
  if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,look,state,pins,t,G.dt,icons())}
  cx.setTransform(G.d,0,0,G.d,0,0);
  cx.fillStyle=hex(look.bg);cx.fillRect(0,0,G.w,G.h);
@@ -1385,13 +1388,22 @@ function frame(now){
  G.raf=0;if(tab!=='map'||document.hidden)return;
  const dt=Math.min(50,now-G.last||16);G.last=now;let busy=false;
  if(lookFrom){lookT=Math.min(1,lookT+dt/420);const a=lookFrom,b=lookOf(cat),m=(x,y)=>x.map((v,i)=>v+(y[i]-v)*lookT);look={bg:m(a.bg,b.bg),disc:m(a.disc,b.disc),sea:m(a.sea,b.sea)};if(lookT===1)lookFrom=null;busy=true}
+ // il satellite gira sempre; quando lo si segue rallenta, così il mondo non scorre troppo in fretta sotto
+ if(!calm.matches)G.orb+=dt*.00032*(G.follow?.45:1);
+ const soft=calm.matches?1:1-Math.exp(-dt/260);let lift=0;
+ if(G.follow){
+  const y=Math.sin(.5)*Math.sin(G.orb),dl=wrap(-57.3*Math.atan2(Math.cos(G.orb),Math.cos(.5)*Math.sin(G.orb))-G.lam),dp=-57.3*Math.asin(y)-G.phi;
+  G.lam=wrap(G.lam+dl*soft);G.phi+=dp*soft;G.k+=(G.follow-G.k)*soft;
+  lift=G.up+(G.sat?G.sat.y:G.cy)-(G.top+(G.h-G.top)*.24); // al centro dello spazio libero sopra le notizie
+ }else if($('pop').classList.contains('on'))lift=G.up;
+ lift=Math.max(-160,Math.min(260,lift));if(Math.abs(lift-G.up)>.4){G.up+=(lift-G.up)*soft;busy=true}else G.up=lift;G.cy=G.cy0-G.up;
  if(G.fly){
   const f=G.fly;f.t=Math.min(1,f.t+dt/f.ms);const e=ease(f.t),p=f.path(e);
   G.lam=-p[0];G.phi=-p[1];G.k=Math.exp(Math.log(f.k0)+(Math.log(f.k1)-Math.log(f.k0))*e)*(1-f.dip*Math.sin(Math.PI*e));
   if(f.t===1)G.fly=null;busy=true;
  }else if(!ptrs.size){
   if(Math.abs(G.vx)+Math.abs(G.vy)>.002){turn(G.vx*dt,G.vy*dt);const d=Math.pow(.996,dt);G.vx*=d;G.vy*=d;busy=true}
-  else if(!calm.matches&&!G.sel&&G.pin<0&&G.k<1.6&&now>G.rest){G.lam=wrap(G.lam+dt*.006)}
+  else if(!calm.matches&&!G.follow&&!G.sel&&G.pin<0&&G.k<1.6&&now>G.rest){G.lam=wrap(G.lam+dt*.006)}
  }
  G.dt=dt;if(draw(calm.matches?0:now/1000))busy=true;
  if(R3&&dt>26&&dt<50&&++G.slow===40&&G.cap>1.5){G.cap=1.5;G.slow=0;measure()}
@@ -1403,7 +1415,7 @@ function flyTo(ll,k){
  const from=[-G.lam,-G.phi],d=Geo.geoDistance(from,ll);G.vx=G.vy=0;
  G.fly={path:Geo.geoInterpolate(from,ll),k0:G.k,k1:k,t:calm.matches?1:0,ms:650+d*380,dip:Math.min(.35,d*.18)};wake();
 }
-function zoomTo(k){G.k=Math.max(KMIN,Math.min(KMAX,k));G.fly=null;G.rest=performance.now()+5000;wake()}
+function zoomTo(k){if(G.follow){G.follow=Math.max(1,Math.min(2.4,k));return wake()}G.k=Math.max(KMIN,Math.min(KMAX,k));G.fly=null;G.rest=performance.now()+5000;wake()}
 
 function startGlobe(){
  if(!shapes.length){$('mlab').textContent='Il globo non si è caricato. Controlla la connessione.';return}
@@ -1422,13 +1434,14 @@ function setCat(){lookFrom=look;lookT=0;if(calm.matches){look=lookOf(cat);lookFr
  const from=[-G.lam,-G.phi],l=shapes.filter(lit).map(f=>[Geo.geoDistance(from,f.mid),f]).sort((a,b)=>a[0]-b[0])[0];if(l&&l[0]>.9)flyTo(l[1].mid,1)}
 
 function showCountry(code){
- const c=news[code],f=shape(code);G.sel=code;G.pin=-1;
+ G.follow=G.back=0; const c=news[code],f=shape(code);G.sel=code;G.pin=-1;
  if(f)flyTo(f.mid,Math.max(1,Math.min(5,.62/f.span)));
  if(!c)return openPop(f?f.properties.n:code,'',[],'Per questo Paese non abbiamo ancora caricato notizie.');
  openPop(c.n,'',fit(c.items));
 }
-function showCity(i){const c=cities[i];G.sel=null;G.pin=i;flyTo([c.c[1],c.c[0]],6);openPop(c.n,'Italia',fit(c.items))}
-function showSpace(){G.sel=null;G.pin=-1;openPop('Notizie dallo spazio','',space);wake()}
+function showCity(i){const c=cities[i];G.follow=G.back=0;G.sel=null;G.pin=i;flyTo([c.c[1],c.c[0]],6);openPop(c.n,'Italia',fit(c.items))}
+// oltre ad aprire le notizie, la visuale si aggancia al satellite e lo segue finché non si chiude o si trascina il globo
+function showSpace(){G.sel=null;G.pin=-1;G.fly=null;G.vx=G.vy=0;G.back=G.back||Math.min(G.k,1);G.follow=1.55;openPop('Notizie dallo spazio','',space);wake()}
 $('sat').onclick=showSpace;
 
 /* dita, mouse, rotella, tastiera */
@@ -1438,8 +1451,8 @@ const gap=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b
 cv.addEventListener('pointerdown',e=>{if(!shapes.length)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,at(e));G.vx=G.vy=0;G.fly=null;if(ptrs.size===1)moved=0;else{moved=99;pinch=gap()}wake()});
 cv.addEventListener('pointermove',e=>{
  const o=ptrs.get(e.pointerId);if(!o)return;const p=at(e),dx=p[0]-o[0],dy=p[1]-o[1];ptrs.set(e.pointerId,p);
- if(ptrs.size===1){moved+=Math.hypot(dx,dy);if(moved<6)return;turn(dx,dy);const dt=Math.max(8,e.timeStamp-lastMove);lastMove=e.timeStamp;G.vx=G.vx*.6+dx/dt*.4;G.vy=G.vy*.6+dy/dt*.4}
- else if(ptrs.size===2){const g=gap();if(pinch)G.k=Math.max(KMIN,Math.min(KMAX,G.k*g/pinch));pinch=g;turn(dx/2,dy/2)}
+ if(ptrs.size===1){moved+=Math.hypot(dx,dy);if(moved<6)return;G.follow=0;turn(dx,dy);const dt=Math.max(8,e.timeStamp-lastMove);lastMove=e.timeStamp;G.vx=G.vx*.6+dx/dt*.4;G.vy=G.vy*.6+dy/dt*.4}
+ else if(ptrs.size===2){G.follow=0;const g=gap();if(pinch)G.k=Math.max(KMIN,Math.min(KMAX,G.k*g/pinch));pinch=g;turn(dx/2,dy/2)}
  wake();
 });
 const up=e=>{
