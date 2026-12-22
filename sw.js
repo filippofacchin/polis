@@ -1,6 +1,6 @@
 // Fa funzionare IUNOU anche senza connessione.
 // Prima prova la rete (così le modifiche si vedono subito), poi la copia salvata.
-const CACHE = 'polis-v14';
+const CACHE = 'polis-v15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/geo.min.js', 'lib/world-110m.js', 'js/gl.js', 'js/globo3d.js', 'js/scena.js',
   'lib/inter.woff2', 'icons/icon-180.png', 'icons/icon-192.png',
   'img/ariston.jpg', 'img/camera.jpg', 'img/euro.jpg', 'img/nave.jpg', 'img/negozio.jpg', 'img/oscar.jpg', 'img/quirinale.jpg', 'img/senato.jpg', 'img/sfilata.jpg', 'img/stadio.jpg'];
