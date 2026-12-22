@@ -1,8 +1,9 @@
 // Fa funzionare POLIS anche senza connessione.
 // Prima prova la rete (così le modifiche si vedono subito), poi la copia salvata.
-const CACHE = 'polis-v1';
+const CACHE = 'polis-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/jsvectormap.min.js', 'lib/jsvectormap.min.css',
-  'lib/world.js', 'lib/inter.woff2', 'lib/inter-italic.woff2', 'icons/icon-180.png', 'icons/icon-192.png'];
+  'lib/world.js', 'lib/inter.woff2', 'lib/inter-italic.woff2', 'icons/icon-180.png', 'icons/icon-192.png',
+  'img/ariston.jpg', 'img/camera.jpg', 'img/euro.jpg', 'img/nave.jpg', 'img/negozio.jpg', 'img/oscar.jpg', 'img/quirinale.jpg', 'img/senato.jpg', 'img/sfilata.jpg', 'img/stadio.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('polis-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

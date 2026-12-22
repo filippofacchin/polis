@@ -67,6 +67,9 @@ svg{display:block}
 .tag{display:inline-block;background:var(--blue);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
 .cap h2{font-size:clamp(25px,7vw,31px);font-weight:800;font-style:italic;margin-top:10px}
 .hl{display:inline-block;background:var(--yel);color:var(--ink);padding:0 8px 2px;border-radius:8px;margin-top:4px;transform:rotate(-1.5deg)}
+.pic img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.date{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;gap:5px;background:var(--yel);color:var(--ink);font-size:13px;font-weight:800;border-radius:99px;padding:4px 11px;box-shadow:0 2px 8px #0003}
+.credit{position:absolute;top:44px;left:12px;z-index:2;color:#fff;font-size:10px;background:#0006;border-radius:6px;padding:1px 6px;max-width:60%}
 .time{position:absolute;top:12px;right:12px;z-index:2;background:#0007;color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px}
 .side{position:absolute;right:10px;bottom:20px;z-index:2;display:grid;gap:12px;justify-items:center}
 .side button{width:46px;height:46px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;color:#fff}
@@ -177,7 +180,7 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
 <body>
 <div class="stage">
   <div class="intro">
-    <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#e02020"/></svg>POLIS</div>
+    <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>POLIS</div>
     <h1>Politica e attualità per ragazzi: semplice, rapida, interattiva.</h1>
     <p>Prototipo dell'app. Provalo qui accanto con il mouse, la rotella o le frecce della tastiera.</p>
     <ul>
@@ -192,7 +195,7 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
     <div class="views">
       <section class="view on" id="v-feed">
         <div class="bar">
-          <svg width="28" height="28" viewBox="0 0 40 40" aria-label="POLIS"><circle cx="20" cy="20" r="17" fill="#e02020"/></svg>
+          <svg width="28" height="28" viewBox="0 0 40 40" aria-label="POLIS"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>
           <div class="pills" id="topics"></div>
         </div>
         <div id="feed" tabindex="0" aria-label="Feed dei post"></div>
@@ -203,6 +206,8 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
         <div class="pad">
           <p class="sub">Le parole che senti al TG, spiegate in modo semplice.</p>
           <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cerca una parola…" aria-label="Cerca nel glossario" autocomplete="off"></label>
+          <div class="pills" id="gcats" style="margin-top:10px"></div>
+          <p class="sub" id="gcount" style="margin:10px 0 0;font-size:13px"></p>
           <ul id="list"></ul>
         </div>
       </section>
@@ -329,64 +334,418 @@ const posts=[
   why:'Molti film presentati a Venezia arrivano poi nei cinema e, a volte, anche agli Oscar.',
   q:['Il Leone d’oro si vince a…',['Venezia','Cannes'],0,'È il premio della Mostra del Cinema di Venezia.'],
   fact:'La prima edizione della Mostra del Cinema di Venezia si è tenuta nel 1932.',w:['Box office']}
+ ,{k:'Personaggi famosi',art:'star',sky:['#2b1a5c','#d4477a'],t:'Il Festival di Sanremo',h:'come funziona?',s:'La gara di canzoni italiane più famosa, in diretta TV ogni anno a febbraio.',min:'0:45',
+  easy:'Per cinque sere, dal Teatro Ariston di Sanremo, cantanti famosi (i “Big”) presentano una canzone nuova. Alla fine ne vince una.',
+  how:'Il direttore artistico sceglie i Big tra le canzoni proposte dalle case discografiche. Ai Big si aggiungono i vincitori di Sanremo Giovani. A votare sono giurie e pubblico da casa con il televoto.',
+  why:'Molte canzoni di Sanremo diventano i tormentoni dell’anno, e chi vince può rappresentare l’Italia all’Eurovision.',
+  q:['Dove si svolge il Festival?',['Al Teatro Ariston di Sanremo','All’Arena di Verona'],0,'Si svolge al Teatro Ariston, a Sanremo, in Liguria.'],
+  fact:'Il primo Festival di Sanremo si è tenuto nel 1951.',w:['Sponsor','Diritti TV']}
+ ,{k:'Sport',art:'sport',sky:['#9fd3a8','#e8f6ea'],t:'La classifica di Serie A',h:'come si legge?',s:'Ogni partita vale punti: 3 se vinci, 1 se pareggi, 0 se perdi.',min:'0:40',
+  easy:'La Serie A è il campionato di calcio più importante in Italia. Le 20 squadre si sfidano due volte, una in casa e una fuori.',
+  how:'In tutto sono 38 giornate. Chi ha più punti alla fine vince lo scudetto. Le prime in classifica vanno nelle coppe europee, le ultime tre scendono in Serie B.',
+  why:'Capire la classifica ti aiuta a seguire le notizie sportive e a capire perché alcune partite contano più di altre.',
+  q:['Quanti punti vale una vittoria?',['3 punti','2 punti'],0,'Una vittoria vale 3 punti, un pareggio 1.'],
+  fact:'Le ultime tre squadre della Serie A scendono in Serie B, e dalla B salgono tre squadre.',w:['Diritti TV','Sponsor']}
+ ,{k:'Cinema',art:'cinema',sky:['#1a1033','#7b2d8e'],t:'Il box office',h:'cos’è?',s:'I soldi che un film incassa con i biglietti venduti al cinema.',min:'0:38',
+  easy:'Ogni biglietto venduto al cinema viene contato. Sommando tutti i biglietti si sa quanto ha incassato un film: è il box office, o “botteghino”.',
+  how:'In Italia i dati li raccoglie Cinetel, che conta spettatori e incassi delle sale. Le classifiche escono ogni settimana, spesso il lunedì, con i dati del weekend.',
+  why:'Il box office dice quali film piacciono di più al pubblico e influenza quali film verranno prodotti in futuro.',
+  q:['Cosa misura il box office?',['Gli incassi dei biglietti','I like sui social'],0,'Misura quanti soldi un film ha incassato con i biglietti al cinema.'],
+  fact:'Il periodo di Natale è uno dei più importanti dell’anno per gli incassi al cinema.',w:['Box office']}
+ ,{k:'Scuola',art:'eco',sky:['#f5b800','#fff2c2'],t:'La borsa di studio',h:'chi può averla?',s:'Un aiuto in soldi per chi va all’università e ha una famiglia con un reddito non alto.',min:'0:44',
+  easy:'Se la tua famiglia non ha molti soldi, la Regione può darti una borsa di studio per pagare l’università, i libri o una stanza in città.',
+  how:'Si fa domanda all’ente per il diritto allo studio della propria Regione. Conta l’ISEE, cioè la situazione economica della famiglia, e dagli anni successivi al primo anche gli esami superati.',
+  why:'Se ti iscrivi all’università potrebbe riguardarti direttamente: le domande di solito si fanno in estate, prima dell’inizio delle lezioni.',
+  q:['Per la borsa di studio conta…',['L’ISEE della famiglia','Il numero di follower'],0,'Conta la situazione economica della famiglia (ISEE) e, dopo il primo anno, il merito.'],
+  fact:'Chi ha diritto alla borsa di studio di solito è anche esonerato dalle tasse universitarie.',w:['ISEE','Regione']}
+ ,{k:'Europa',art:'eu',sky:['#0b2a7a','#3b6fe0'],t:'L’AI Act',h:'cos’è?',s:'La legge europea che mette regole all’intelligenza artificiale.',min:'0:50',
+  easy:'L’intelligenza artificiale (IA) è nelle app che usi ogni giorno. L’AI Act è una legge dell’Unione europea che dice cosa l’IA può e non può fare.',
+  how:'Divide i sistemi di IA in base al rischio: alcuni usi sono vietati, altri sono permessi con controlli. Le regole partono a tappe, tra il 2025 e il 2027.',
+  why:'Riguarda le app che usi: per esempio, i contenuti creati con l’IA devono essere riconoscibili. Per alcuni protegge le persone, per altri rischia di frenare l’innovazione.',
+  q:['L’AI Act vale…',['In tutti i Paesi UE','Solo in Italia'],0,'È un regolamento europeo: vale allo stesso modo in tutti i 27 Paesi.'],
+  fact:'È considerata la prima legge al mondo così ampia sull’intelligenza artificiale.',w:['Regolamento europeo','Unione europea','Privacy']}
+ ,{k:'Ambiente',art:'eco',sky:['#e86a2c','#ffd39a'],t:'L’anno più caldo',h:'come si misura?',s:'Si confronta la temperatura media dell’anno con quella degli anni passati.',min:'0:46',
+  easy:'Ogni giorno migliaia di stazioni meteo misurano la temperatura. Facendo la media di tutto l’anno si capisce se è stato più caldo o più freddo del solito.',
+  how:'I dati si confrontano con un periodo di riferimento di molti anni. La gran parte degli scienziati collega l’aumento delle temperature ai gas serra prodotti dalle attività umane.',
+  why:'Più caldo può voler dire più siccità, ondate di calore e piogge violente. Su cosa fare e quanto spendere le opinioni politiche sono diverse.',
+  q:['Per dire che un anno è “il più caldo” si usa…',['La temperatura media dell’anno','Il giorno più caldo'],0,'Si guarda la media di tutto l’anno, non un solo giorno.'],
+  fact:'Il “clima” riguarda medie di molti anni; il “meteo” il tempo di oggi e dei prossimi giorni.',w:['Sostenibilità']}
+ ,{k:'Mondo',art:'eu',sky:['#3d4f75','#a9bde0'],t:'Tregua e cessate il fuoco',h:'che differenza c’è?',s:'Una tregua è una pausa nei combattimenti. La pace è un accordo che chiude la guerra.',min:'0:48',
+  easy:'Durante una guerra le parti possono decidere di fermarsi per un po’: è una tregua. Non vuol dire che la guerra sia finita.',
+  how:'Un cessate il fuoco è di solito più ampio e può durare di più. Per la pace serve un accordo firmato da entrambe le parti, spesso con l’aiuto di altri Paesi che fanno da mediatori.',
+  why:'Queste parole tornano spesso al TG: capirle aiuta a non confondere una pausa con la fine di una guerra.',
+  q:['Una tregua vuol dire che la guerra è finita?',['No, è una pausa','Sì, è finita'],0,'La tregua è una pausa: la guerra finisce solo con un accordo di pace.'],
+  fact:'Le tregue nei giorni di festa sono una tradizione antica: già nell’antica Grecia c’era la “tregua olimpica”.',w:['Cessate il fuoco','Diplomazia','ONU']}
+ ,{k:'Ambiente',art:'eco',sky:['#2f8a5b','#bfe8cf'],t:'Mitigazione e adattamento',h:'cosa vuol dire?',s:'Due modi di affrontare il cambiamento climatico: ridurlo e prepararsi ai suoi effetti.',min:'0:44',
+  easy:'Mitigazione vuol dire inquinare meno, per esempio con energia pulita. Adattamento vuol dire proteggersi dagli effetti, per esempio da alluvioni e siccità.',
+  how:'Le leggi sul clima possono fare tutte e due le cose: fissare obiettivi per ridurre le emissioni e finanziare opere come argini, alberi in città o sistemi di allerta.',
+  why:'Riguarda il posto dove vivi: case, scuole e strade devono essere pronte a eventi meteo più estremi.',
+  q:['Costruire argini contro le alluvioni è…',['Adattamento','Mitigazione'],0,'È adattamento: ci si prepara agli effetti del cambiamento climatico.'],
+  fact:'Nel maggio 2023 l’Emilia-Romagna è stata colpita da alluvioni molto gravi.',w:['Sostenibilità','Regione']}
 ];
-const order=[0,8,1,9,2,10,3,11,4,12,5,13,6,14,7,15];
+const order=[1,16,0,17,5,9,3,18,4,20,22,8,2,19,21,10,7,12,23,11,6,13,14,15];
 // notizia vera mostrata in primo piano: [titolo, parte evidenziata, cosa è successo, quando, fonte, link]
 const NF=[
- ['Manovra e condono:','ritirato l’emendamento','In commissione Bilancio alla Camera le opposizioni hanno bloccato i lavori e minacciato l’ostruzionismo contro un emendamento che riapriva il condono edilizio del 2003. La maggioranza lo ha ritirato. Le opposizioni rivendicano il risultato; la maggioranza parla di normale lavoro sugli emendamenti.','18 dic','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/12/18/condono-politica-edilizio-opposizioni-manovra-berlusconi-ostruzionismo-notizie/8607233/'],
- ['Legge di bilancio 2027:','corsa contro il tempo','Dopo il voto finale della Camera, atteso per oggi, il testo passa al Senato. Deve essere approvato entro il 31 dicembre, altrimenti scatta l’esercizio provvisorio. Il voto del Senato è previsto tra il 27 e il 29 dicembre.','22 dic','Open','https://www.open.online/2026/12/21/manovra-2027-fiducia-governo-camera-voto-finale/'],
- ['Legge elettorale:','si torna alla Camera','Il Senato ha approvato la riforma della legge elettorale con una modifica: più firme per le liste che non hanno parlamentari. Per questo il testo deve tornare alla Camera per un nuovo voto (la “terza lettura”).','settembre','Carteinregola','https://www.carteinregola.it/la-riforma-elettorale-approvata-al-senato-con-modifiche-ora-torna-alla-camera/'],
- ['Spread:','fermo a 101 punti','Lo spread tra BTP italiani e Bund tedeschi apre la giornata a 101 punti, come ieri. Il rendimento del BTP a 10 anni, cioè l’interesse che paga lo Stato, è al 4,21%.','22 dic','ANSA','https://www.ansa.it/sito/notizie/topnews/2026/12/22/lo-spread-tra-btp-e-bund-apre-piatto-a-101-punti-base_ab245f16-49b1-4e9f-b560-0a46544b4203.html'],
- ['Mattarella firma,','ma scrive alle Camere','Il Presidente della Repubblica ha promulgato la legge sulla protezione civile. Insieme alla firma ha mandato una lettera a Parlamento e governo: chiede di rivedere le norme che rendono non punibili alcuni reati.','12 nov','Quirinale','https://www.quirinale.it/it/notizie/mattarella-promulga-legge-recante-disposizioni-materia-protezione-civile-invia-lettera-presidenti-camere-presidente-consiglio-ministri'],
- ['Fiducia sulla manovra:','216 sì alla Camera','Il governo ha messo la fiducia sulla legge di bilancio: 216 deputati hanno votato sì, 134 no, 4 si sono astenuti. Mettere la fiducia vuol dire che, se il voto va male, il governo cade.','21 dic','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/'],
- ['Referendum sulla caccia:','firme online','È partita la raccolta firme per due referendum abrogativi sulle regole della caccia. Si firma sulla piattaforma del Ministero della Giustizia. Servono 500.000 firme, poi la Corte costituzionale decide se si può votare.','luglio','Targatocn','https://www.targatocn.it/2026/07/23/leggi-notizia/argomenti/politica/articolo/referendum-sulla-caccia-al-via-la-raccolta-firme-due-quesiti-per-chiedere-nuove-regole.html'],
- ['Sì di Strasburgo','all’accordo UE-Indonesia','Il Parlamento europeo ha approvato l’accordo commerciale con l’Indonesia: niente dazi sul 98,5% dei prodotti e tutela per 38 prodotti tipici italiani (DOP e IGP). Ora tocca al Consiglio dell’UE. L’obiettivo è farlo partire dal 1° gennaio 2027.','16 dic','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
- ['Francia:','stop alla pubblicità della moda ultra low cost','Una nuova legge francese colpisce l’“ultra fast fashion”: i marchi che mettono online migliaia di capi nuovi ogni giorno. Prevede penalità economiche e il divieto di pubblicità, anche tramite influencer. La Commissione europea ha espresso dubbi su questa parte.','dal 1° gen','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/08/02/ultra-fast-fashion-francia-shein-temu-notizie/8466146/'],
- ['Calciomercato:','si parte il 28 dicembre','Il mercato invernale di Serie A apre prima del solito: dal 28 dicembre al 1° febbraio alle 20. L’anticipo permette ai club di inserire nel bilancio del 2026 gli affari chiusi entro il 31 dicembre.','22 dic','Sky Sport','https://sport.sky.it/calciomercato/2026/12/22/calciomercato-serie-a-2027-quando-inizia-data'],
- ['Vlogmas:','un video al giorno fino a Natale','Su TikTok uno dei trend di dicembre è il “Vlogmas”: dal 1° dicembre molti creator pubblicano ogni giorno un video-diario della loro vita prima di Natale. Vanno forte anche i video riassunto del 2026.','dicembre','Epidemic Sound','https://www.epidemicsound.com/blog/latest-tiktok-trends/'],
+ ['Manovra e condono:','ritirato l’emendamento','In commissione Bilancio alla Camera le opposizioni hanno bloccato i lavori e minacciato l’ostruzionismo contro un emendamento che riapriva il condono edilizio del 2003. La maggioranza lo ha ritirato. Le opposizioni rivendicano il risultato; la maggioranza parla di normale lavoro sugli emendamenti.','18 dic 2026','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/12/18/condono-politica-edilizio-opposizioni-manovra-berlusconi-ostruzionismo-notizie/8607233/'],
+ ['Legge di bilancio 2027:','corsa contro il tempo','Dopo il voto finale della Camera, atteso per oggi, il testo passa al Senato. Deve essere approvato entro il 31 dicembre, altrimenti scatta l’esercizio provvisorio. Il voto del Senato è previsto tra il 27 e il 29 dicembre.','22 dic 2026','Open','https://www.open.online/2026/12/21/manovra-2027-fiducia-governo-camera-voto-finale/'],
+ ['Legge elettorale:','si torna alla Camera','Il Senato ha approvato la riforma della legge elettorale con una modifica: più firme per le liste che non hanno parlamentari. Per questo il testo deve tornare alla Camera per un nuovo voto (la “terza lettura”).','settembre 2026','Carteinregola','https://www.carteinregola.it/la-riforma-elettorale-approvata-al-senato-con-modifiche-ora-torna-alla-camera/'],
+ ['Spread:','fermo a 101 punti','Lo spread tra BTP italiani e Bund tedeschi apre la giornata a 101 punti, come ieri. Il rendimento del BTP a 10 anni, cioè l’interesse che paga lo Stato, è al 4,21%.','22 dic 2026','ANSA','https://www.ansa.it/sito/notizie/topnews/2026/12/22/lo-spread-tra-btp-e-bund-apre-piatto-a-101-punti-base_ab245f16-49b1-4e9f-b560-0a46544b4203.html'],
+ ['Mattarella firma,','ma scrive alle Camere','Il Presidente della Repubblica ha promulgato la legge sulla protezione civile. Insieme alla firma ha mandato una lettera a Parlamento e governo: chiede di rivedere le norme che rendono non punibili alcuni reati.','12 nov 2026','Quirinale','https://www.quirinale.it/it/notizie/mattarella-promulga-legge-recante-disposizioni-materia-protezione-civile-invia-lettera-presidenti-camere-presidente-consiglio-ministri'],
+ ['Fiducia sulla manovra:','216 sì alla Camera','Il governo ha messo la fiducia sulla legge di bilancio: 216 deputati hanno votato sì, 134 no, 4 si sono astenuti. Mettere la fiducia vuol dire che, se il voto va male, il governo cade.','21 dic 2026','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/'],
+ ['Referendum sulla caccia:','firme online','È partita la raccolta firme per due referendum abrogativi sulle regole della caccia. Si firma sulla piattaforma del Ministero della Giustizia. Servono 500.000 firme, poi la Corte costituzionale decide se si può votare.','23 lug 2026','Targatocn','https://www.targatocn.it/2026/07/23/leggi-notizia/argomenti/politica/articolo/referendum-sulla-caccia-al-via-la-raccolta-firme-due-quesiti-per-chiedere-nuove-regole.html'],
+ ['Sì di Strasburgo','all’accordo UE-Indonesia','Il Parlamento europeo ha approvato l’accordo commerciale con l’Indonesia: niente dazi sul 98,5% dei prodotti e tutela per 38 prodotti tipici italiani (DOP e IGP). Ora tocca al Consiglio dell’UE. L’obiettivo è farlo partire dal 1° gennaio 2027.','16 dic 2026','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
+ ['Francia:','stop alla pubblicità della moda ultra low cost','Una nuova legge francese colpisce l’“ultra fast fashion”: i marchi che mettono online migliaia di capi nuovi ogni giorno. Prevede penalità economiche e il divieto di pubblicità, anche tramite influencer. La Commissione europea ha espresso dubbi su questa parte.','in vigore dal 1° gen 2027','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/08/02/ultra-fast-fashion-francia-shein-temu-notizie/8466146/'],
+ ['Calciomercato:','si parte il 28 dicembre','Il mercato invernale di Serie A apre prima del solito: dal 28 dicembre al 1° febbraio alle 20. L’anticipo permette ai club di inserire nel bilancio del 2026 gli affari chiusi entro il 31 dicembre.','22 dic 2026','Sky Sport','https://sport.sky.it/calciomercato/2026/12/22/calciomercato-serie-a-2027-quando-inizia-data'],
+ ['Vlogmas:','un video al giorno fino a Natale','Su TikTok uno dei trend di dicembre è il “Vlogmas”: dal 1° dicembre molti creator pubblicano ogni giorno un video-diario della loro vita prima di Natale. Vanno forte anche i video riassunto del 2026.','dic 2026','Epidemic Sound','https://www.epidemicsound.com/blog/latest-tiktok-trends/'],
  ['Influencer e #adv:','il Consiglio di Stato decide','Secondo il Consiglio di Stato, un post pagato da un marchio ma presentato come esperienza personale è pubblicità occulta. Con le regole AGCOM, gli influencer più seguiti rischiano multe fino a 250.000 euro.','2026','Giammatteo Studio Legale','https://www.giammatteo.it/news/elenco-agcom-influencer-punto-2026'],
- ['Oscar 2027:','l’Italia punta su “L’Estranea”','È il film di Paolo Strippoli scelto per rappresentare l’Italia nella categoria film internazionale, tra 21 titoli italiani in corsa. Le nomination ufficiali arrivano il 21 gennaio 2027, la cerimonia il 14 marzo.','settembre','Sky TG24','https://tg24.sky.it/spettacolo/cinema/2026/09/16/oscar-2027-film-italiani'],
- ['Milano Moda Uomo:','dal 15 al 19 gennaio','Tornano le sfilate di moda maschile a Milano, con le collezioni per l’autunno-inverno 2027. In calendario ci sono 80 appuntamenti, tra cui 19 sfilate dal vivo.','gennaio','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
+ ['Oscar 2027:','l’Italia punta su “L’Estranea”','È il film di Paolo Strippoli scelto per rappresentare l’Italia nella categoria film internazionale, tra 21 titoli italiani in corsa. Le nomination ufficiali arrivano il 21 gennaio 2027, la cerimonia il 14 marzo.','16 set 2026','Sky TG24','https://tg24.sky.it/spettacolo/cinema/2026/09/16/oscar-2027-film-italiani'],
+ ['Milano Moda Uomo:','dal 15 al 19 gennaio','Tornano le sfilate di moda maschile a Milano, con le collezioni per l’autunno-inverno 2027. In calendario ci sono 80 appuntamenti, tra cui 19 sfilate dal vivo.','dal 15 gen 2027','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
  ['Milano Cortina:','cosa resta dopo i Giochi','L’arena di Santa Giulia, costruita per le Olimpiadi, è diventata l’Unipol Dome, per concerti e spettacoli. L’ex Villaggio Olimpico di Porta Romana è l’eredità più visibile. Su altri impianti si discute ancora.','2026','Spazio Pontaccio','https://www.spaziopontaccio.it/milano-cortina-2026-cosa-resta-a-milano/'],
- ['Leone d’oro 2026:','vince “Woman Unknown”','Alla Mostra di Venezia ha vinto il film della regista danese May el-Toukhy, l’unica donna in gara. La protagonista, Mathilde Arcel, ha vinto anche la Coppa Volpi come miglior attrice.','12 set','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']
+ ['Leone d’oro 2026:','vince “Woman Unknown”','Alla Mostra di Venezia ha vinto il film della regista danese May el-Toukhy, l’unica donna in gara. La protagonista, Mathilde Arcel, ha vinto anche la Coppa Volpi come miglior attrice.','12 set 2026','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']
+ ,['Sanremo 2027:','annunciati i Big in gara','Stefano De Martino ha annunciato su Rai 1 i cantanti e i titoli delle canzoni del prossimo Festival. Tra i nomi ci sono Annalisa, Emma, Loredana Bertè, Achille Lauro, Ghali, Salmo, Tananai e Diodato. I Jalisse tornano trent’anni dopo la vittoria del 1997.','11 dic 2026','La Nuova Sardegna','https://www.lanuovasardegna.it/tempo-libero/2026/12/11/news/sanremo-2027-annunciati-tutti-i-big-in-gara-anche-salmo-ha-detto-si-a-de-martino-1.100953586']
+ ,['Serie A:','Lazio prima, si riparte il 2 gennaio','Dopo la 16ª giornata la Lazio guida la classifica con 42 punti, davanti a Inter (37) e Milan (35). Nell’ultima partita del turno Atalanta e Napoli hanno pareggiato 2-2. Il campionato si ferma per le feste e riprende a gennaio.','20 dic 2026','Askanews','https://askanews.it/2026/12/21/classifica-serie-a-si-riparte-il-2-gennaio/']
+ ,['Cinema a Natale:','“Avengers: Doomsday” primo al botteghino','Nel primo weekend delle feste i cinema italiani hanno incassato circa 17,7 milioni di euro, con oltre 2 milioni di spettatori. Il nuovo film Marvel ha incassato circa 15,9 milioni nei primi cinque giorni. Seguono “Dune – Parte tre” e “Nella gioia e nel dolore”.','17–20 dic 2026','Cinema in sala','https://cinemainsala.it/box-office/il-box-office-del-weekend-12/']
+ ,['Università in Piemonte:','borse di studio a tutti gli idonei','La Regione Piemonte ha finanziato tutte le borse di studio richieste dagli studenti che ne avevano diritto per l’anno 2026/2027. I pagamenti partono il 21 dicembre e finiscono entro la fine dell’anno. Oltre 7.300 giovani in più hanno potuto continuare l’università grazie a una borsa.','14 dic 2026','Torino Oggi','https://www.torinoggi.it/2026/12/14/leggi-notizia/argomenti/scuola-e-lavoro/articolo/universita-natale-fa-rima-con-borsa-di-studio-il-piemonte-chiude-lanno-finanziando-tutte-le-rich.html']
+ ,['Intelligenza artificiale:','vietate in UE le app che “spogliano”','Con l’AI Act, in tutta l’Unione europea sono vietate le app di IA che creano immagini intime false di persone reali senza il loro consenso. Dalla stessa data, anche le app di IA generativa già in commercio devono rendere riconoscibili i contenuti che creano.','2 dic 2026','Agenda Digitale','https://www.agendadigitale.eu/documenti/ai-act-cosa-cambia-dal-2-dicembre-e-le-prossime-scadenze-calendario-per-aziende/']
+ ,['Clima:','il 2026 verso il record di caldo in Italia','Secondo i dati diffusi a fine autunno, il 2026 si avvia a diventare l’anno più caldo in Italia almeno dal 1950. Per dicembre i modelli meteo prevedono anche meno pioggia del normale in diverse regioni.','dic 2026','Primopiano24 / Adnkronos','https://www.primopiano24.it/clima-italia-2026-si-avvia-a-diventare-lanno-piu-caldo-dal-1950/']
+ ,['Ucraina:','tre tregue per le feste','Sono previsti tre periodi di tregua: dal 24 al 26 dicembre, dal 31 dicembre al 2 gennaio e dal 6 all’8 gennaio. Il presidente ucraino Zelensky chiede che diventi un cessate il fuoco permanente. Il Cremlino dice di sperare che i colloqui riprendano dopo Capodanno.','21 dic 2026','Sky TG24','https://tg24.sky.it/mondo/2026/12/21/guerra-ucraina-russia-ultime-notizie-diretta']
+ ,['Emilia-Romagna:','in vigore la legge regionale sul clima','La nuova legge regionale sul clima è entrata in vigore. Prevede 1,25 milioni di euro tra il 2026 e il 2028, più altri 3 milioni legati al bilancio, per progetti che aiutano i territori ad adattarsi al cambiamento climatico.','19 dic 2026','Rigeneriamo Territorio','https://www.rigeneriamoterritorio.it/dagli-impegni-alle-responsabilita-lemilia-romagna-lancia-la-sfida-climatica-allitalia/']
 ];
 posts.forEach((p,i)=>{[p.nt,p.nh,p.ns,p.ago,p.src,p.url]=NF[i]});
+// foto con licenza libera da Wikimedia Commons: [file, autore, licenza, pagina]
+const PHOTOS={
+ camera:['Jordiferrer','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:2016_Palazzo_Montecitorio_1.jpg','Palazzo Montecitorio, sede della Camera'],
+ senato:['Francesco Gasparetti','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Palazzo_Madama_-_Roma.jpg','Palazzo Madama, sede del Senato'],
+ quirinale:['Pierangelo66','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Quirinale,facciata_esterna.JPG','Il Palazzo del Quirinale'],
+ euro:['GreenZeb','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:EURObanknotes.JPG','Banconote in euro'],
+ nave:['Wilfredo Rodríguez','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_a_cargo_ship.jpg','Una nave portacontainer'],
+ sfilata:['Jvpr1','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:John_Varvatos_Fall_2010_04.JPG','Una sfilata di moda maschile'],
+ negozio:['Kim Hansen','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Blue_and_white_clothes_shop_Guadeloupe_2010-03-27.JPG','Un negozio di vestiti'],
+ stadio:['Zakarie Faibis','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:San_Siro_Stadium_01.jpg','Lo stadio di San Siro, Milano'],
+ oscar:['Alan Light','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Oscars_2404_(255269060).jpg','Il red carpet degli Oscar'],
+ ariston:['Alepuzio','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Teatro-ariston.jpg','Il Teatro Ariston di Sanremo']
+};
+// quale foto per ogni post (indice del post -> foto)
+const PH={0:'camera',1:'euro',2:'senato',3:'euro',4:'quirinale',5:'camera',7:'nave',8:'negozio',9:'stadio',12:'oscar',13:'sfilata',16:'ariston',17:'stadio'};
+posts.forEach((p,i)=>{if(PH[i])p.ph=[PH[i],...PHOTOS[PH[i]]]});
+const photoNote=p=>p.ph?`Foto: ${p.ph[4]} · ${p.ph[1]}, ${p.ph[2]}`:'';
 
+// [parola, spiegazione semplice, argomento]
 const glos=[
- ['Astensionismo','Quando le persone scelgono di non andare a votare. In Italia alle elezioni politiche del 2022 ha votato circa il 64% degli elettori.'],
- ['BCE','Banca centrale europea. Decide quanto costa prendere soldi in prestito nei Paesi che usano l’euro, per tenere stabili i prezzi.'],
- ['Bicameralismo','Quando il Parlamento ha due Camere. In Italia hanno gli stessi poteri e devono approvare lo stesso testo.'],
- ['Coalizione','Un gruppo di partiti che si alleano per le elezioni o per governare insieme.'],
- ['Consultazioni','Gli incontri del Presidente della Repubblica con i partiti per capire chi può formare un governo.'],
- ['Crisi di governo','Quando il governo perde l’appoggio del Parlamento o il Presidente del Consiglio si dimette.'],
- ['Debito pubblico','Tutti i soldi che lo Stato si è fatto prestare e deve restituire, con gli interessi.'],
- ['Decreto legge','Una legge che il governo può fare da solo, solo in casi urgenti. Vale subito, ma il Parlamento deve confermarla entro 60 giorni.'],
- ['Emendamento','Una proposta di modifica a un testo di legge mentre il Parlamento lo discute.'],
- ['Fiducia','Il voto con cui il Parlamento dice “sosteniamo questo governo”. Senza fiducia il governo non può restare.'],
- ['Inflazione','Quando i prezzi salgono. Con gli stessi soldi compri meno cose.'],
- ['Legge di bilancio','La legge che ogni anno decide quanto lo Stato incassa e quanto spende. Va approvata entro il 31 dicembre.'],
- ['Legge elettorale','Le regole che trasformano i voti in posti (seggi) in Parlamento.'],
- ['Maggioranza','I partiti che sostengono il governo e hanno più della metà dei posti in Parlamento.'],
- ['Mozione di sfiducia','Un voto del Parlamento per togliere la fiducia al governo o a un ministro.'],
- ['NATO','Un’alleanza militare tra Paesi europei e del Nord America, nata nel 1949. Se un Paese membro viene attaccato, gli altri si impegnano a difenderlo.'],
- ['ONU','Organizzazione delle Nazioni Unite. Riunisce quasi tutti gli Stati del mondo per lavorare alla pace e alla collaborazione.'],
- ['Opposizione','I partiti in Parlamento che non sostengono il governo. Lo controllano e propongono altre idee.'],
- ['PIL','Prodotto interno lordo: il valore di tutto quello che un Paese produce in un anno. Serve a capire se l’economia cresce.'],
- ['Populismo','Un modo di fare politica che mette “il popolo” contro “le élite”, spesso con messaggi molto semplici. La parola viene usata per partiti di schieramenti diversi.'],
- ['Quorum','Il numero minimo di persone che devono votare perché un voto sia valido.'],
- ['Rimpasto','Quando il Presidente del Consiglio cambia alcuni ministri senza far cadere il governo.'],
- ['Sanzioni','Misure con cui uno o più Paesi fanno pressione su un altro Stato, per esempio bloccando alcuni scambi commerciali.'],
- ['Sovranità','Il potere di uno Stato di decidere da solo. Nell’Unione europea alcune decisioni sono prese insieme agli altri Paesi.'],
- ['Spread','La differenza tra gli interessi che paga l’Italia e quelli che paga la Germania quando si fanno prestare soldi.'],
- ['Algoritmo','Una serie di istruzioni che un computer segue. Sui social decide quali contenuti mostrarti.'],
- ['Box office','I soldi incassati da un film con i biglietti venduti al cinema.'],
- ['CIO','Comitato Olimpico Internazionale: l’organizzazione che guida le Olimpiadi e sceglie dove si svolgono.'],
- ['Diritti TV','I soldi che le televisioni e le piattaforme pagano per trasmettere le partite o altri eventi.'],
- ['Fast fashion','Moda prodotta molto in fretta e in grandi quantità, a prezzi bassi, seguendo le tendenze del momento.'],
- ['Influencer','Una persona che, grazie ai social, ha molti follower e può influenzare le loro opinioni e i loro acquisti.'],
- ['Sostenibilità','Fare le cose senza consumare più risorse di quelle che la natura riesce a rigenerare, pensando anche al futuro.'],
- ['Sponsor','Un’azienda che dà soldi a una squadra, un evento o una persona in cambio di pubblicità.']
+ // Stato e istituzioni
+ ['Stato','L’insieme di territorio, popolo e istituzioni che governano un Paese, con le sue leggi.','Stato e istituzioni'],
+ ['Costituzione','La legge più importante dell’Italia: dice quali sono i diritti di tutti e come funziona lo Stato. È in vigore dal 1° gennaio 1948.','Stato e istituzioni'],
+ ['Repubblica parlamentare','La forma dell’Italia: non c’è un re, e il governo deve avere la fiducia del Parlamento eletto dai cittadini.','Stato e istituzioni'],
+ ['Separazione dei poteri','Il principio per cui chi fa le leggi (Parlamento), chi le applica (governo) e chi giudica (magistratura) sono separati e si controllano a vicenda.','Stato e istituzioni'],
+ ['Presidente della Repubblica','Il capo dello Stato. Garantisce che si rispetti la Costituzione, firma le leggi e nomina il Presidente del Consiglio. Resta in carica 7 anni.','Stato e istituzioni'],
+ ['Presidente del Consiglio','Chi guida il governo. Spesso i giornali lo chiamano “premier”.','Stato e istituzioni'],
+ ['Governo','Il Presidente del Consiglio e i ministri. Guida il Paese e mette in pratica le leggi.','Stato e istituzioni'],
+ ['Consiglio dei ministri','La riunione del Presidente del Consiglio con tutti i ministri, dove si prendono le decisioni del governo.','Stato e istituzioni'],
+ ['Ministro','Chi guida un ministero, cioè un settore dello Stato: scuola, salute, economia, esteri e così via.','Stato e istituzioni'],
+ ['Sottosegretario','Chi aiuta un ministro nel suo lavoro e lo sostituisce in alcune attività.','Stato e istituzioni'],
+ ['Parlamento','L’organo che fa le leggi. In Italia è formato da Camera dei deputati e Senato.','Stato e istituzioni'],
+ ['Camera dei deputati','Una delle due parti del Parlamento: 400 deputati eletti dai cittadini. Ha sede a Palazzo Montecitorio, a Roma.','Stato e istituzioni'],
+ ['Senato','L’altra parte del Parlamento: 200 senatori eletti più i senatori a vita. Ha sede a Palazzo Madama, a Roma.','Stato e istituzioni'],
+ ['Senatore a vita','Persona nominata dal Presidente della Repubblica per meriti speciali (scienza, arte, società), oppure un ex Presidente della Repubblica.','Stato e istituzioni'],
+ ['Quirinale','Il palazzo dove lavora il Presidente della Repubblica. Al TG il nome indica spesso il Presidente stesso.','Stato e istituzioni'],
+ ['Palazzo Chigi','La sede del Presidente del Consiglio. Al TG indica spesso il governo.','Stato e istituzioni'],
+ ['Regione','Uno dei 20 enti in cui è divisa l’Italia. Si occupa per esempio di sanità e trasporti locali. Cinque hanno uno “statuto speciale” con più autonomia.','Stato e istituzioni'],
+ ['Autonomia differenziata','La possibilità per le Regioni di chiedere allo Stato più poteri su alcune materie. Chi è a favore parla di efficienza, chi è contro teme più differenze tra Regioni.','Stato e istituzioni'],
+ ['Comune','L’ente più vicino ai cittadini: si occupa di anagrafe, strade, scuole dell’infanzia, rifiuti e trasporti locali.','Stato e istituzioni'],
+ ['Sindaco','Chi guida un Comune. Lo eleggono direttamente i cittadini.','Stato e istituzioni'],
+ ['Provincia','Ente tra Comune e Regione, che si occupa per esempio di strade provinciali e scuole superiori.','Stato e istituzioni'],
+ ['Prefetto','Chi rappresenta il governo in una provincia: si occupa di ordine pubblico e sicurezza.','Stato e istituzioni'],
+ ['Corte costituzionale','Il tribunale che controlla se le leggi rispettano la Costituzione. È formata da 15 giudici.','Stato e istituzioni'],
+ ['Corte dei conti','L’organo che controlla come lo Stato e gli enti pubblici spendono i soldi.','Stato e istituzioni'],
+ ['Consiglio di Stato','Il giudice più alto per le cause contro la pubblica amministrazione. Dà anche pareri al governo.','Stato e istituzioni'],
+ ['TAR','Tribunale amministrativo regionale: decide sui ricorsi contro le decisioni della pubblica amministrazione.','Stato e istituzioni'],
+ ['CSM','Consiglio superiore della magistratura: decide su carriere, trasferimenti e disciplina dei magistrati.','Stato e istituzioni'],
+ ['Autorità indipendente','Ente che controlla un settore senza dipendere dal governo, come l’AGCOM per le comunicazioni o l’Antitrust per la concorrenza.','Stato e istituzioni'],
+ ['Pubblica amministrazione','Tutti gli uffici e gli enti dello Stato che forniscono servizi ai cittadini: ministeri, Comuni, scuole, ospedali.','Stato e istituzioni'],
+ ['Gazzetta Ufficiale','Il giornale ufficiale dello Stato dove vengono pubblicate le leggi. Da lì inizia il conto per la loro entrata in vigore.','Stato e istituzioni'],
+ ['Protezione civile','Il sistema che previene le emergenze (terremoti, alluvioni) e aiuta le persone quando succedono.','Stato e istituzioni'],
+ ['Forze dell’ordine','Polizia, Carabinieri, Guardia di Finanza e altri corpi che fanno rispettare le leggi e garantiscono la sicurezza.','Stato e istituzioni'],
+ ['Crisi di governo','Quando il governo perde l’appoggio del Parlamento o il Presidente del Consiglio si dimette.','Stato e istituzioni'],
+ ['Consultazioni','Gli incontri del Presidente della Repubblica con i partiti per capire chi può formare un governo.','Stato e istituzioni'],
+ ['Rimpasto','Quando il Presidente del Consiglio cambia alcuni ministri senza far cadere il governo.','Stato e istituzioni'],
+ ['Governo tecnico','Un governo guidato soprattutto da esperti invece che da politici, di solito nato in un momento di crisi.','Stato e istituzioni'],
+ ['Sovranità','Il potere di uno Stato di decidere da solo. Nell’Unione europea alcune decisioni sono prese insieme agli altri Paesi.','Stato e istituzioni'],
+
+ // Parlamento e leggi
+ ['Legge','Una regola approvata dal Parlamento che tutti devono rispettare.','Parlamento e leggi'],
+ ['Normativa','L’insieme delle leggi e delle regole che riguardano un certo argomento, per esempio la normativa sulla privacy.','Parlamento e leggi'],
+ ['Disegno di legge (DDL)','Una proposta di legge presentata dal governo. Diventa legge solo se il Parlamento la approva.','Parlamento e leggi'],
+ ['Proposta di legge','Un testo di legge presentato da parlamentari, Regioni o cittadini (servono 50.000 firme).','Parlamento e leggi'],
+ ['Decreto legge','Una legge che il governo può fare da solo, solo in casi urgenti. Vale subito, ma il Parlamento deve confermarla entro 60 giorni.','Parlamento e leggi'],
+ ['Decreto legislativo','Una legge scritta dal governo dopo che il Parlamento gli ha dato il permesso con una “legge delega”, fissando regole e tempi.','Parlamento e leggi'],
+ ['Legge delega','La legge con cui il Parlamento affida al governo il compito di scrivere i dettagli di una riforma.','Parlamento e leggi'],
+ ['DPCM','Decreto del Presidente del Consiglio dei ministri: un atto del governo per applicare le leggi. Non ha la forza di una legge.','Parlamento e leggi'],
+ ['Regolamento','Un atto con regole più di dettaglio, che serve ad applicare una legge.','Parlamento e leggi'],
+ ['Circolare','Un documento con cui un ministero o un ufficio spiega come applicare una regola.','Parlamento e leggi'],
+ ['Conversione in legge','Il voto con cui il Parlamento conferma un decreto legge entro 60 giorni. Se non lo fa, il decreto non vale più.','Parlamento e leggi'],
+ ['Promulgazione','La firma del Presidente della Repubblica su una legge approvata. Può anche rimandarla alle Camere una volta.','Parlamento e leggi'],
+ ['Entrata in vigore','Il giorno da cui una legge vale davvero. Di solito 15 giorni dopo la pubblicazione in Gazzetta Ufficiale.','Parlamento e leggi'],
+ ['Abrogare','Cancellare una legge o una parte di essa.','Parlamento e leggi'],
+ ['Iter legislativo','Il percorso che fa una legge: proposta, discussione in commissione, voto della Camera e del Senato, firma del Presidente.','Parlamento e leggi'],
+ ['Lettura','Ogni passaggio di una legge in una delle due Camere. “Seconda lettura” vuol dire che la sta esaminando la seconda Camera.','Parlamento e leggi'],
+ ['Navetta','Quando una legge passa avanti e indietro tra Camera e Senato finché entrambe non approvano lo stesso testo.','Parlamento e leggi'],
+ ['Bicameralismo','Quando il Parlamento ha due Camere. In Italia hanno gli stessi poteri e devono approvare lo stesso testo.','Parlamento e leggi'],
+ ['Commissione parlamentare','Un piccolo gruppo di parlamentari che studia le leggi su un tema (per esempio bilancio o giustizia) prima del voto in aula.','Parlamento e leggi'],
+ ['Emendamento','Una proposta di modifica a un testo di legge mentre il Parlamento lo discute.','Parlamento e leggi'],
+ ['Maxiemendamento','Un unico emendamento che riscrive gran parte di una legge, spesso presentato dal governo insieme alla fiducia.','Parlamento e leggi'],
+ ['Fiducia','Il voto con cui il Parlamento dice “sosteniamo questo governo”. Senza fiducia il governo non può restare.','Parlamento e leggi'],
+ ['Questione di fiducia','Quando il governo lega una legge alla propria sopravvivenza: se la legge non passa, il governo cade. Così si votano meno emendamenti.','Parlamento e leggi'],
+ ['Mozione di sfiducia','Un voto del Parlamento per togliere la fiducia al governo o a un ministro.','Parlamento e leggi'],
+ ['Mozione','Un testo votato dal Parlamento per chiedere al governo di fare qualcosa o per prendere posizione su un tema.','Parlamento e leggi'],
+ ['Interrogazione','Una domanda scritta o orale che un parlamentare fa al governo, che deve rispondere.','Parlamento e leggi'],
+ ['Question time','Le sedute in cui i ministri rispondono in diretta alle domande dei parlamentari.','Parlamento e leggi'],
+ ['Ostruzionismo','Quando chi è contrario a una legge prova a rallentarla con interventi lunghissimi o migliaia di emendamenti.','Parlamento e leggi'],
+ ['Legislatura','Il periodo in cui resta in carica un Parlamento: di solito 5 anni.','Parlamento e leggi'],
+ ['Gruppo parlamentare','I parlamentari dello stesso partito (o di partiti alleati) che lavorano insieme in una Camera.','Parlamento e leggi'],
+ ['Maggioranza','I partiti che sostengono il governo e hanno più della metà dei posti in Parlamento.','Parlamento e leggi'],
+ ['Opposizione','I partiti in Parlamento che non sostengono il governo. Lo controllano e propongono altre idee.','Parlamento e leggi'],
+ ['Voto segreto','Un voto in cui non si sa cosa ha votato ogni parlamentare. Si usa solo in alcuni casi previsti dalle regole.','Parlamento e leggi'],
+ ['Immunità parlamentare','Le tutele che proteggono i parlamentari per le opinioni espresse nel loro lavoro. Per alcuni atti, come l’arresto, serve il sì della loro Camera.','Parlamento e leggi'],
+ ['Riforma costituzionale','Una modifica della Costituzione. Serve un percorso speciale: due voti per ogni Camera e, se non c’è una maggioranza di due terzi, si può chiedere un referendum.','Parlamento e leggi'],
+ ['Testo unico','Un documento che raccoglie in un solo posto tutte le regole su un argomento.','Parlamento e leggi'],
+ ['Codice civile','La raccolta delle regole sui rapporti tra le persone: famiglia, contratti, proprietà, eredità.','Parlamento e leggi'],
+ ['Codice penale','La raccolta delle regole che dicono quali comportamenti sono reati e quali pene si rischiano.','Parlamento e leggi'],
+ ['Milleproroghe','Un decreto che il governo approva di solito a fine anno per spostare in avanti molte scadenze.','Parlamento e leggi'],
+
+ // Elezioni e partiti
+ ['Elezioni politiche','Le elezioni in cui si scelgono deputati e senatori. Di solito ogni 5 anni.','Elezioni e partiti'],
+ ['Elezioni amministrative','Le elezioni per scegliere sindaci e consigli comunali.','Elezioni e partiti'],
+ ['Elezioni regionali','Le elezioni per scegliere il presidente e il consiglio di una Regione.','Elezioni e partiti'],
+ ['Elezioni europee','Le elezioni in cui si sceglie il Parlamento europeo, ogni 5 anni.','Elezioni e partiti'],
+ ['Elettorato attivo','Il diritto di votare. In Italia si ha a 18 anni.','Elezioni e partiti'],
+ ['Elettorato passivo','Il diritto di essere eletti. Per la Camera servono 25 anni, per il Senato 40.','Elezioni e partiti'],
+ ['Legge elettorale','Le regole che trasformano i voti in posti (seggi) in Parlamento.','Elezioni e partiti'],
+ ['Sistema proporzionale','Ogni partito ottiene un numero di seggi in proporzione ai voti presi.','Elezioni e partiti'],
+ ['Sistema maggioritario','In ogni zona vince chi prende più voti e prende il seggio. Favorisce i partiti più grandi.','Elezioni e partiti'],
+ ['Collegio uninominale','Una zona in cui si elegge un solo parlamentare: vince il candidato più votato.','Elezioni e partiti'],
+ ['Soglia di sbarramento','La percentuale minima di voti che un partito deve prendere per entrare in Parlamento.','Elezioni e partiti'],
+ ['Premio di maggioranza','Seggi in più dati a chi vince, per aiutarlo ad avere una maggioranza stabile.','Elezioni e partiti'],
+ ['Ballottaggio','Il secondo turno tra i due candidati più votati, quando nessuno ha vinto al primo turno. Si usa per esempio per i sindaci.','Elezioni e partiti'],
+ ['Preferenza','Il voto dato a un singolo candidato, oltre che al partito.','Elezioni e partiti'],
+ ['Seggio','Il posto in Parlamento o in consiglio che spetta a un eletto. È anche il luogo dove si va a votare.','Elezioni e partiti'],
+ ['Scheda elettorale','Il foglio su cui si vota. Va consegnata senza segni che permettano di riconoscere chi ha votato.','Elezioni e partiti'],
+ ['Tessera elettorale','Il documento che serve per votare, insieme a un documento d’identità.','Elezioni e partiti'],
+ ['Affluenza','La percentuale di persone che vanno a votare rispetto a chi ne ha diritto.','Elezioni e partiti'],
+ ['Astensionismo','Quando le persone scelgono di non andare a votare. In Italia alle elezioni politiche del 2022 ha votato circa il 64% degli elettori.','Elezioni e partiti'],
+ ['Scheda bianca','Una scheda consegnata senza nessun voto. Non viene contata per nessun partito.','Elezioni e partiti'],
+ ['Scheda nulla','Una scheda che non vale, per esempio perché ha troppi segni o scritte.','Elezioni e partiti'],
+ ['Partito','Un gruppo di persone con idee simili che si organizza per partecipare alle elezioni e governare.','Elezioni e partiti'],
+ ['Coalizione','Un gruppo di partiti che si alleano per le elezioni o per governare insieme.','Elezioni e partiti'],
+ ['Destra e sinistra','Due grandi famiglie di idee politiche. Nate nella Rivoluzione francese dai posti a sedere in assemblea, oggi indicano posizioni diverse su economia, società e diritti.','Elezioni e partiti'],
+ ['Centrodestra','In Italia, la coalizione di partiti di destra e di centro che si presentano insieme alle elezioni.','Elezioni e partiti'],
+ ['Centrosinistra','In Italia, la coalizione di partiti di sinistra e di centro che si presentano insieme alle elezioni.','Elezioni e partiti'],
+ ['Programma elettorale','Il documento con le promesse e le idee di un partito per quando governerà.','Elezioni e partiti'],
+ ['Campagna elettorale','Il periodo prima del voto in cui i partiti cercano di convincere gli elettori.','Elezioni e partiti'],
+ ['Par condicio','La regola che dà spazio equilibrato in TV e radio a tutti i partiti durante la campagna elettorale.','Elezioni e partiti'],
+ ['Silenzio elettorale','Il giorno prima del voto e il giorno delle elezioni non si può fare campagna elettorale.','Elezioni e partiti'],
+ ['Sondaggio','Un’indagine fatta chiedendo l’opinione a un gruppo di persone, per capire cosa pensa la popolazione.','Elezioni e partiti'],
+ ['Exit poll','Un sondaggio fatto all’uscita dai seggi, che dà una prima idea del risultato prima dello spoglio.','Elezioni e partiti'],
+ ['Spoglio','Il conteggio dei voti dopo la chiusura dei seggi.','Elezioni e partiti'],
+ ['Primarie','Le votazioni con cui un partito o una coalizione sceglie il suo candidato.','Elezioni e partiti'],
+ ['Mandato','Il periodo e il compito affidato a chi viene eletto.','Elezioni e partiti'],
+ ['Referendum','Un voto in cui i cittadini decidono direttamente su una domanda, rispondendo Sì o No.','Elezioni e partiti'],
+ ['Referendum abrogativo','Il referendum per cancellare una legge o una parte. Vale solo se vota più della metà degli aventi diritto.','Elezioni e partiti'],
+ ['Referendum costituzionale','Il referendum per confermare o respingere una modifica della Costituzione. Non serve il quorum.','Elezioni e partiti'],
+ ['Quorum','Il numero minimo di persone che devono votare perché un voto sia valido.','Elezioni e partiti'],
+ ['Voto all’estero','Gli italiani che vivono all’estero possono votare per posta ed eleggono alcuni parlamentari.','Elezioni e partiti'],
+ ['Populismo','Un modo di fare politica che mette “il popolo” contro “le élite”, spesso con messaggi molto semplici. La parola viene usata per partiti di schieramenti diversi.','Elezioni e partiti'],
+
+ // Giustizia
+ ['Magistratura','L’insieme dei giudici e dei pubblici ministeri. È indipendente dagli altri poteri dello Stato.','Giustizia'],
+ ['Magistrato','Chi lavora nella magistratura: può essere giudice o pubblico ministero.','Giustizia'],
+ ['Giudice','Chi decide in un processo, ascoltando accusa e difesa.','Giustizia'],
+ ['Pubblico ministero (PM)','Il magistrato che indaga sui reati e sostiene l’accusa nel processo.','Giustizia'],
+ ['Separazione delle carriere','L’idea di dividere in modo netto le carriere di giudici e pubblici ministeri. Nel 2026 su questo tema si è votato un referendum costituzionale.','Giustizia'],
+ ['Reato','Un comportamento che la legge vieta e punisce con una pena, come il furto.','Giustizia'],
+ ['Illecito amministrativo','Una violazione meno grave di un reato, punita di solito con una multa, come un divieto di sosta.','Giustizia'],
+ ['Indagato','Una persona su cui si sta indagando per un possibile reato. Non vuol dire che sia colpevole.','Giustizia'],
+ ['Imputato','La persona accusata in un processo.','Giustizia'],
+ ['Avviso di garanzia','La comunicazione che avvisa una persona che si sta indagando su di lei, così può difendersi.','Giustizia'],
+ ['Presunzione di innocenza','Il principio per cui una persona è considerata innocente finché non c’è una condanna definitiva.','Giustizia'],
+ ['Processo','Il procedimento davanti a un giudice per decidere se qualcuno è colpevole o chi ha ragione in una causa.','Giustizia'],
+ ['Tre gradi di giudizio','In Italia un processo può avere tre fasi: primo grado, appello e Cassazione.','Giustizia'],
+ ['Corte di Cassazione','Il giudice più alto della giustizia ordinaria. Controlla che le leggi siano state applicate correttamente.','Giustizia'],
+ ['Sentenza','La decisione del giudice alla fine di un processo.','Giustizia'],
+ ['Condanna definitiva','Una condanna che non si può più contestare, dopo tutti i gradi di giudizio.','Giustizia'],
+ ['Assoluzione','Quando il giudice decide che l’imputato non è colpevole.','Giustizia'],
+ ['Prescrizione','Quando è passato troppo tempo, un reato non può più essere punito. Il tempo cambia in base alla gravità.','Giustizia'],
+ ['Patteggiamento','Un accordo tra imputato e pubblico ministero per avere una pena più bassa senza fare tutto il processo.','Giustizia'],
+ ['Custodia cautelare','Quando una persona viene tenuta in carcere o ai domiciliari prima della condanna, per esempio se c’è rischio di fuga.','Giustizia'],
+ ['Intercettazioni','Ascolto e registrazione di telefonate o messaggi, autorizzati da un giudice durante un’indagine.','Giustizia'],
+ ['Amnistia','Una legge che cancella alcuni reati commessi prima di una certa data.','Giustizia'],
+ ['Indulto','Una legge che riduce o cancella la pena, ma non il reato.','Giustizia'],
+ ['Gratuito patrocinio','Lo Stato paga l’avvocato a chi ha un reddito basso.','Giustizia'],
+ ['Multa','Una somma di denaro da pagare come punizione per aver violato una regola.','Giustizia'],
+ ['Sanzione','Una punizione per chi viola una regola: può essere una multa, una sospensione o altro.','Giustizia'],
+
+ // Tasse e bolli
+ ['Tassa','Un pagamento allo Stato in cambio di un servizio specifico, come la tassa sui rifiuti.','Tasse e bolli'],
+ ['Imposta','Un pagamento allo Stato che serve a finanziare tutti i servizi pubblici, non uno in particolare, come l’IRPEF.','Tasse e bolli'],
+ ['Tributo','La parola generale per tasse, imposte e contributi.','Tasse e bolli'],
+ ['Fisco','Lo Stato quando si occupa di tasse: chi le decide, le raccoglie e le controlla.','Tasse e bolli'],
+ ['Agenzia delle Entrate','L’ufficio dello Stato che raccoglie le tasse e controlla che vengano pagate.','Tasse e bolli'],
+ ['Codice fiscale','Il codice di 16 caratteri, fatto di lettere e numeri, che identifica ogni persona davanti al fisco.','Tasse e bolli'],
+ ['Partita IVA','Il numero che identifica chi lavora in proprio o un’azienda davanti al fisco.','Tasse e bolli'],
+ ['IRPEF','L’imposta sul reddito delle persone: si paga su stipendi, pensioni e altri guadagni. Più guadagni, più alta è la percentuale.','Tasse e bolli'],
+ ['Aliquota','La percentuale di tassa che si paga, per esempio il 22% di IVA.','Tasse e bolli'],
+ ['Scaglioni','Le fasce di reddito dell’IRPEF: ogni fascia ha la sua aliquota.','Tasse e bolli'],
+ ['Imponibile','La parte di reddito su cui si calcolano le tasse.','Tasse e bolli'],
+ ['No tax area','La fascia di reddito più bassa, sotto la quale non si paga l’IRPEF.','Tasse e bolli'],
+ ['Detrazione','Uno sconto che si toglie dalle tasse da pagare, per esempio per spese mediche o per i figli.','Tasse e bolli'],
+ ['Deduzione','Una spesa che si toglie dal reddito prima di calcolare le tasse.','Tasse e bolli'],
+ ['Dichiarazione dei redditi','Il documento in cui si comunicano al fisco i propri guadagni dell’anno, per calcolare le tasse. Il modello più usato è il 730.','Tasse e bolli'],
+ ['Modello F24','Il modulo con cui si pagano molte tasse e contributi, in banca, in posta o online.','Tasse e bolli'],
+ ['IVA','Imposta sul valore aggiunto: è inclusa nel prezzo di quasi tutto quello che compri. In Italia di solito è il 22%, ma è più bassa per alcuni beni come il cibo.','Tasse e bolli'],
+ ['IRES','L’imposta sui guadagni delle società. In Italia di solito è del 24%.','Tasse e bolli'],
+ ['IRAP','Un’imposta regionale che pagano le imprese sulla loro attività.','Tasse e bolli'],
+ ['IMU','L’imposta sulle case e sui terreni che si possiedono. Di solito non si paga sulla casa dove si vive (prima casa), tranne per le case di lusso.','Tasse e bolli'],
+ ['TARI','La tassa sui rifiuti, pagata al Comune da chi usa una casa o un locale.','Tasse e bolli'],
+ ['Addizionali','Piccole imposte in più sul reddito che vanno a Regione e Comune.','Tasse e bolli'],
+ ['Bollo auto','La tassa che si paga ogni anno per possedere un’auto o una moto. Va alla Regione e dipende da potenza e inquinamento del mezzo.','Tasse e bolli'],
+ ['Superbollo','Una tassa in più per le auto molto potenti: 20 euro per ogni kilowatt oltre i 185.','Tasse e bolli'],
+ ['Marca da bollo','Un “francobollo” che si compra in tabaccheria e si mette su alcuni documenti ufficiali e richieste. Molto spesso costa 16 euro.','Tasse e bolli'],
+ ['Imposta di bollo','La tassa che si paga su certi documenti: contratti, certificati, estratti conto. Si paga spesso con la marca da bollo.','Tasse e bolli'],
+ ['Canone RAI','La tassa per chi possiede una televisione. Si paga nella bolletta della luce.','Tasse e bolli'],
+ ['Accise','Imposte fisse su alcuni prodotti come benzina, gasolio, alcol e sigarette. Sono una parte importante del prezzo del carburante.','Tasse e bolli'],
+ ['Cedolare secca','Un modo più semplice di pagare le tasse sugli affitti, con una percentuale fissa (di solito il 21%).','Tasse e bolli'],
+ ['Imposta di registro','La tassa che si paga quando si registrano alcuni contratti, per esempio la compravendita di una casa.','Tasse e bolli'],
+ ['Imposta di successione','La tassa che si può pagare quando si riceve un’eredità.','Tasse e bolli'],
+ ['Rendita catastale','Il valore “ufficiale” di una casa usato dallo Stato per calcolare alcune tasse, come l’IMU.','Tasse e bolli'],
+ ['Ticket sanitario','La quota che si paga per alcune visite, esami o medicine del Servizio sanitario nazionale.','Tasse e bolli'],
+ ['Contributi','I soldi versati da lavoratori e aziende all’INPS: servono per pensioni, malattia e disoccupazione.','Tasse e bolli'],
+ ['ISEE','Un indicatore che misura la situazione economica di una famiglia. Serve per avere bonus, borse di studio e sconti.','Tasse e bolli'],
+ ['Cuneo fiscale','La differenza tra quanto un lavoratore costa all’azienda e quanto riceve davvero in busta paga. In mezzo ci sono tasse e contributi.','Tasse e bolli'],
+ ['Pressione fiscale','Quanta parte della ricchezza di un Paese (PIL) se ne va in tasse e contributi.','Tasse e bolli'],
+ ['Gettito','I soldi che lo Stato incassa da una tassa.','Tasse e bolli'],
+ ['Flat tax','Una tassa con un’unica percentuale uguale per tutti, invece di più aliquote. In Italia si usa per alcune categorie.','Tasse e bolli'],
+ ['Evasione fiscale','Non pagare le tasse dovute, per esempio non facendo lo scontrino. È illegale.','Tasse e bolli'],
+ ['Elusione fiscale','Usare in modo furbo le regole per pagare meno tasse, sfruttando le loro falle.','Tasse e bolli'],
+ ['Condono','Un provvedimento che permette di sistemare una violazione (fiscale o edilizia) pagando una somma, senza le sanzioni piene.','Tasse e bolli'],
+ ['Scontrino','La ricevuta che il negozio deve dare quando compri. Serve anche a dimostrare che il negozio paga le tasse.','Tasse e bolli'],
+
+ // Economia
+ ['PIL','Prodotto interno lordo: il valore di tutto quello che un Paese produce in un anno. Serve a capire se l’economia cresce.','Economia'],
+ ['Inflazione','Quando i prezzi salgono. Con gli stessi soldi compri meno cose.','Economia'],
+ ['Deflazione','Quando i prezzi scendono per molto tempo. Sembra un bene, ma può frenare l’economia.','Economia'],
+ ['Recessione','Quando il PIL di un Paese scende per almeno due trimestri di fila.','Economia'],
+ ['Debito pubblico','Tutti i soldi che lo Stato si è fatto prestare e deve restituire, con gli interessi.','Economia'],
+ ['Deficit','Quando in un anno lo Stato spende più di quanto incassa.','Economia'],
+ ['Rapporto deficit/PIL','Il deficit diviso per il PIL. Le regole europee chiedono di stare di solito sotto il 3%.','Economia'],
+ ['Patto di stabilità','Le regole europee sui conti pubblici: limiti a deficit e debito dei Paesi UE.','Economia'],
+ ['Legge di bilancio','La legge che ogni anno decide quanto lo Stato incassa e quanto spende. Va approvata entro il 31 dicembre.','Economia'],
+ ['Manovra','Il nome che i giornali danno alla legge di bilancio e alle misure economiche del governo.','Economia'],
+ ['Esercizio provvisorio','Se la legge di bilancio non è approvata in tempo, lo Stato può spendere solo il minimo indispensabile.','Economia'],
+ ['Spending review','La revisione della spesa pubblica per capire dove si può risparmiare.','Economia'],
+ ['Austerità','Una politica di tagli alla spesa e aumenti delle tasse per ridurre debito e deficit.','Economia'],
+ ['Spread','La differenza tra gli interessi che paga l’Italia e quelli che paga la Germania quando si fanno prestare soldi.','Economia'],
+ ['BTP','Buoni del Tesoro poliennali: titoli con cui lo Stato si fa prestare soldi da cittadini e investitori, pagando interessi.','Economia'],
+ ['Tassi di interesse','Il “prezzo” dei soldi presi in prestito: quanto si paga in più rispetto a quanto si è ricevuto.','Economia'],
+ ['BCE','Banca centrale europea. Decide quanto costa prendere soldi in prestito nei Paesi che usano l’euro, per tenere stabili i prezzi.','Economia'],
+ ['Banca d’Italia','La banca centrale italiana: controlla le banche e lavora con la BCE.','Economia'],
+ ['Borsa','Il mercato dove si comprano e vendono azioni delle aziende e altri titoli.','Economia'],
+ ['Rating','Il “voto” che agenzie specializzate danno alla capacità di uno Stato o di un’azienda di restituire i debiti.','Economia'],
+ ['Dazi','Tasse sulle merci che arrivano dall’estero. Rendono i prodotti stranieri più cari.','Economia'],
+ ['Export e import','L’export sono le merci che un Paese vende all’estero; l’import quelle che compra dall’estero.','Economia'],
+ ['PNRR','Piano nazionale di ripresa e resilienza: il piano con cui l’Italia usa i fondi europei arrivati dopo il Covid per investimenti e riforme.','Economia'],
+ ['Fondi europei','Soldi che l’Unione europea dà ai Paesi membri per progetti su strade, scuole, ambiente, lavoro.','Economia'],
+ ['Privatizzazione','Quando lo Stato vende un’azienda pubblica a privati.','Economia'],
+ ['Nazionalizzazione','Quando lo Stato prende il controllo di un’azienda privata.','Economia'],
+ ['Bonus','Un aiuto economico dello Stato per una spesa specifica, come libri, trasporti o lavori in casa.','Economia'],
+ ['Sussidio','Un aiuto in denaro dato dallo Stato a chi è in difficoltà.','Economia'],
+ ['Assegno di inclusione','Un aiuto economico per le famiglie povere con persone fragili, come minori, anziani o persone con disabilità.','Economia'],
+ ['Welfare','Lo “stato sociale”: i servizi pubblici che aiutano i cittadini, come sanità, scuola, pensioni e sussidi.','Economia'],
+ ['Pensione','I soldi che si ricevono ogni mese quando si smette di lavorare, grazie ai contributi versati.','Economia'],
+ ['Età pensionabile','L’età a cui si può andare in pensione. In Italia, per la pensione di vecchiaia, è intorno ai 67 anni.','Economia'],
+ ['Mutuo','Un prestito della banca per comprare una casa, da restituire a rate con gli interessi.','Economia'],
+ ['Sostenibilità','Fare le cose senza consumare più risorse di quelle che la natura riesce a rigenerare, pensando anche al futuro.','Economia'],
+
+ // Lavoro e diritti
+ ['Lordo e netto','Il lordo è lo stipendio prima di tasse e contributi; il netto è quello che arriva davvero sul conto.','Lavoro e diritti'],
+ ['Busta paga','Il documento che spiega quanto si è guadagnato nel mese e quanto è stato trattenuto per tasse e contributi.','Lavoro e diritti'],
+ ['TFR','Trattamento di fine rapporto: una somma che il lavoratore dipendente riceve quando smette di lavorare per un’azienda.','Lavoro e diritti'],
+ ['INPS','L’ente che gestisce pensioni, disoccupazione e molti aiuti ai lavoratori.','Lavoro e diritti'],
+ ['Contratto collettivo','L’accordo tra sindacati e aziende di un settore che fissa stipendi minimi, orari e diritti.','Lavoro e diritti'],
+ ['Contratto a tempo indeterminato','Un contratto di lavoro senza una data di fine.','Lavoro e diritti'],
+ ['Contratto a tempo determinato','Un contratto di lavoro con una data di fine già fissata.','Lavoro e diritti'],
+ ['Tirocinio','Un periodo di formazione in un’azienda per imparare un lavoro. Non è un vero contratto di lavoro.','Lavoro e diritti'],
+ ['Smart working','Lavorare da casa o da un altro posto, invece che in ufficio, per alcuni giorni o sempre.','Lavoro e diritti'],
+ ['Salario minimo','La paga oraria più bassa fissata per legge. In Italia i minimi li fissano soprattutto i contratti collettivi; da anni si discute se introdurlo per legge.','Lavoro e diritti'],
+ ['Sindacato','Un’organizzazione che rappresenta i lavoratori e tratta con le aziende per i loro diritti.','Lavoro e diritti'],
+ ['Sciopero','Quando i lavoratori smettono di lavorare per protesta. In Italia è un diritto previsto dalla Costituzione.','Lavoro e diritti'],
+ ['Precettazione','L’ordine con cui l’autorità obbliga a garantire alcuni servizi minimi durante uno sciopero, per esempio nei trasporti.','Lavoro e diritti'],
+ ['Disoccupazione','La situazione di chi cerca lavoro ma non lo trova. Il tasso di disoccupazione misura quante persone sono in questa situazione.','Lavoro e diritti'],
+ ['NASpI','L’aiuto economico per chi perde il lavoro senza averlo scelto.','Lavoro e diritti'],
+ ['Cassa integrazione','Un aiuto pagato ai lavoratori quando l’azienda è in difficoltà e riduce o ferma il lavoro.','Lavoro e diritti'],
+ ['Diritti civili','I diritti della persona, come la libertà di parola, di religione, di sposarsi o di non essere discriminati.','Lavoro e diritti'],
+ ['Diritti sociali','I diritti a servizi come scuola, salute, lavoro e casa.','Lavoro e diritti'],
+ ['Cittadinanza','Il legame giuridico con uno Stato, che dà diritti come votare. Uno straniero può chiederla dopo 10 anni di residenza legale in Italia.','Lavoro e diritti'],
+ ['Ius sanguinis','Si diventa cittadini perché i genitori sono cittadini. È la regola principale in Italia.','Lavoro e diritti'],
+ ['Ius soli','Si diventa cittadini perché si nasce sul territorio di un Paese, come negli Stati Uniti.','Lavoro e diritti'],
+ ['Ius scholae','La proposta di dare la cittadinanza ai ragazzi stranieri che hanno studiato in Italia per alcuni anni.','Lavoro e diritti'],
+ ['Permesso di soggiorno','Il documento che permette a uno straniero non europeo di vivere legalmente in Italia.','Lavoro e diritti'],
+ ['Richiedente asilo','Una persona che chiede protezione a un altro Stato perché nel suo Paese rischia la vita o la libertà.','Lavoro e diritti'],
+ ['Rifugiato','Chi ha ottenuto protezione internazionale perché perseguitato nel suo Paese.','Lavoro e diritti'],
+ ['Migrante','Chi si sposta da un Paese a un altro, per lavoro, studio, famiglia o per fuggire da guerre e povertà.','Lavoro e diritti'],
+ ['Discriminazione','Trattare peggio una persona per sesso, origine, religione, disabilità, orientamento sessuale o altro.','Lavoro e diritti'],
+ ['Pari opportunità','L’idea che tutte le persone debbano avere le stesse possibilità, per esempio tra uomini e donne.','Lavoro e diritti'],
+ ['Privacy','Il diritto a proteggere i propri dati personali. In Europa è regolato dal GDPR.','Lavoro e diritti'],
+ ['GDPR','Il regolamento europeo sulla protezione dei dati personali: dice cosa possono fare aziende e app con i tuoi dati.','Lavoro e diritti'],
+ ['Libertà di stampa','Il diritto dei giornalisti di informare senza censure.','Lavoro e diritti'],
+
+ // Europa e mondo
+ ['Unione europea','L’unione di 27 Paesi europei che prendono insieme alcune decisioni su economia, ambiente, commercio e diritti.','Europa e mondo'],
+ ['Commissione europea','L’organo che propone le leggi europee e controlla che i Paesi le rispettino.','Europa e mondo'],
+ ['Parlamento europeo','L’assemblea eletta dai cittadini europei ogni 5 anni. Approva le leggi insieme al Consiglio dell’UE.','Europa e mondo'],
+ ['Consiglio dell’UE','Dove si riuniscono i ministri dei 27 governi per approvare le leggi europee.','Europa e mondo'],
+ ['Consiglio europeo','Le riunioni dei capi di Stato e di governo dei Paesi UE, che decidono le grandi priorità.','Europa e mondo'],
+ ['Eurozona','I Paesi dell’Unione europea che usano l’euro.','Europa e mondo'],
+ ['Area Schengen','I Paesi europei tra cui si viaggia senza controlli alle frontiere.','Europa e mondo'],
+ ['Trattato','Un accordo scritto tra Stati che li impegna a rispettare certe regole.','Europa e mondo'],
+ ['Direttiva europea','Una legge europea che fissa un obiettivo: ogni Paese decide come raggiungerlo con leggi sue.','Europa e mondo'],
+ ['Regolamento europeo','Una legge europea che vale subito e uguale in tutti i Paesi UE.','Europa e mondo'],
+ ['Procedura d’infrazione','Quando la Commissione europea contesta a un Paese di non rispettare le regole UE. Può finire con multe.','Europa e mondo'],
+ ['Unanimità','Quando tutti devono essere d’accordo. Su alcune decisioni UE basta il no di un solo Paese per bloccarle.','Europa e mondo'],
+ ['Veto','Il potere di bloccare una decisione con il proprio no.','Europa e mondo'],
+ ['ONU','Organizzazione delle Nazioni Unite. Riunisce quasi tutti gli Stati del mondo per lavorare alla pace e alla collaborazione.','Europa e mondo'],
+ ['Consiglio di sicurezza','L’organo dell’ONU che decide su pace e guerra. Ha 15 membri; 5 sono permanenti e hanno diritto di veto: Stati Uniti, Russia, Cina, Francia e Regno Unito.','Europa e mondo'],
+ ['NATO','Un’alleanza militare tra Paesi europei e del Nord America, nata nel 1949. Se un Paese membro viene attaccato, gli altri si impegnano a difenderlo.','Europa e mondo'],
+ ['G7','Il gruppo di 7 grandi economie: Stati Uniti, Giappone, Germania, Regno Unito, Francia, Italia e Canada.','Europa e mondo'],
+ ['G20','Il gruppo delle 20 economie più importanti del mondo, che si incontrano ogni anno.','Europa e mondo'],
+ ['OCSE','Un’organizzazione di Paesi sviluppati che studia l’economia e dà consigli ai governi.','Europa e mondo'],
+ ['FMI','Fondo monetario internazionale: presta soldi ai Paesi in crisi in cambio di riforme.','Europa e mondo'],
+ ['OMS','Organizzazione mondiale della sanità: l’agenzia dell’ONU che si occupa di salute nel mondo.','Europa e mondo'],
+ ['Corte penale internazionale','Il tribunale dell’Aia che giudica le persone accusate di crimini gravissimi, come i crimini di guerra.','Europa e mondo'],
+ ['Corte internazionale di giustizia','Il tribunale dell’ONU, all’Aia, che risolve le dispute tra Stati.','Europa e mondo'],
+ ['Sanzioni','Misure con cui uno o più Paesi fanno pressione su un altro Stato, per esempio bloccando alcuni scambi commerciali.','Europa e mondo'],
+ ['Embargo','Il divieto di commerciare con un Paese, o di vendergli certi prodotti come le armi.','Europa e mondo'],
+ ['Diplomazia','Il modo in cui gli Stati dialogano e trattano tra loro per risolvere i problemi senza conflitti.','Europa e mondo'],
+ ['Ambasciata','L’ufficio di uno Stato in un altro Paese, che lo rappresenta e aiuta i suoi cittadini.','Europa e mondo'],
+ ['Geopolitica','Lo studio di come geografia, risorse ed economia influenzano i rapporti di potere tra Stati.','Europa e mondo'],
+ ['Cessate il fuoco','L’accordo per fermare i combattimenti, anche solo per un periodo.','Europa e mondo'],
+ ['Casco blu','Un soldato delle forze di pace dell’ONU.','Europa e mondo'],
+ ['Annessione','Quando uno Stato prende un territorio di un altro Stato e lo dichiara suo.','Europa e mondo'],
+ ['Colpo di Stato','Quando un gruppo prende il potere con la forza, senza elezioni.','Europa e mondo'],
+
+ // Media e attualità
+ ['Fake news','Notizie false, spesso diffuse per ingannare o per avere più click.','Media e attualità'],
+ ['Fact-checking','Il controllo dei fatti: verificare se una notizia o una dichiarazione è vera.','Media e attualità'],
+ ['Clickbait','Un titolo esagerato o ingannevole pensato solo per farti cliccare.','Media e attualità'],
+ ['Propaganda','Comunicazione usata per convincere le persone di un’idea, spesso mostrando solo una parte della verità.','Media e attualità'],
+ ['Opinione pubblica','Quello che pensa la maggior parte delle persone su un tema.','Media e attualità'],
+ ['Algoritmo','Una serie di istruzioni che un computer segue. Sui social decide quali contenuti mostrarti.','Media e attualità'],
+ ['Influencer','Una persona che, grazie ai social, ha molti follower e può influenzare le loro opinioni e i loro acquisti.','Media e attualità'],
+ ['Sponsor','Un’azienda che dà soldi a una squadra, un evento o una persona in cambio di pubblicità.','Media e attualità'],
+ ['Diritti TV','I soldi che le televisioni e le piattaforme pagano per trasmettere le partite o altri eventi.','Media e attualità'],
+ ['Fast fashion','Moda prodotta molto in fretta e in grandi quantità, a prezzi bassi, seguendo le tendenze del momento.','Media e attualità'],
+ ['Box office','I soldi incassati da un film con i biglietti venduti al cinema.','Media e attualità'],
+ ['CIO','Comitato Olimpico Internazionale: l’organizzazione che guida le Olimpiadi e sceglie dove si svolgono.','Media e attualità']
 ].sort((a,b)=>a[0].localeCompare(b[0],'it'));
+const gcats=['Tutte','Stato e istituzioni','Parlamento e leggi','Elezioni e partiti','Giustizia','Tasse e bolli','Economia','Lavoro e diritti','Europa e mondo','Media e attualità'];
 
 const cats=['Tutti','Politica','Economia','Ambiente','Diritti','Sport','Cultura'];
 // notizie vere: [titolo, spiegazione semplice, categoria, data, fonte, link]
@@ -435,7 +794,7 @@ const news={
   ['Crescita al 4,5%','La Banca Mondiale ha alzato la stima di crescita dell’economia cinese per il 2026, grazie alle esportazioni.','Economia','21 dic','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/geopolitical-radar-21-dicembre-2026'],
   ['Stretta sui “micro-drama”','Il governo vuole limitare le serie brevissime da guardare sul telefono.','Cultura','dicembre','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
  ID:{n:'Indonesia',items:[
-  ['Accordo commerciale con l’UE','Il Parlamento europeo ha approvato l’accordo: niente dazi sul 98,5% dei prodotti.','Economia','16 dic','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
+  ['Accordo commerciale con l’UE','Il Parlamento europeo ha approvato l’accordo: niente dazi sul 98,5% dei prodotti.','Economia','16 dic 2026','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
   ['Scontri in Papua','Le violenze hanno fatto 62 morti e circa 11.000 persone hanno lasciato le loro case.','Diritti','dicembre','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
  KR:{n:'Corea del Sud',items:[
   ['Arriva l’intelligenza artificiale pubblica','Dal 15 dicembre il governo offre un servizio di IA gratuito ai cittadini.','Cultura','15 dic','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
@@ -457,17 +816,112 @@ const news={
   ['Cricket: storica sconfitta con la Nuova Zelanda','Ad Adelaide la Nuova Zelanda vince in Australia per la prima volta dopo 15 anni.','Sport','21 dic','France 24','https://www.france24.com/en/live-news/20261222-i-m-a-bit-broken-nz-greats-in-tears-after-long-awaited-win-in-australia']]},
  NZ:{n:'Nuova Zelanda',items:[
   ['Vittoria storica nel cricket','Prima vittoria in Australia dopo 15 anni: la squadra è avanti 1-0 nella serie.','Sport','21 dic','France 24','https://www.france24.com/en/live-news/20261222-i-m-a-bit-broken-nz-greats-in-tears-after-long-awaited-win-in-australia']]}
+ ,BR:{n:'Brasile',items:[
+  ['Lula sceglie i ministri del nuovo governo','Accordo con il partito MDB, che avrà tre ministeri. Il nuovo governo entra in carica il 5 gennaio 2027.','Politica','21 dic','DGABC','https://www.dgabc.com.br/Noticia/4375719/lula-fecha-acordo-com-mdb-e-convida-tres-nomes-para-ministerios']]},
+ CA:{n:'Canada',items:[
+  ['Auto: minaccia di dazi al 50%','Dal 1° gennaio gli Stati Uniti potrebbero alzare le tasse sulle auto canadesi importate.','Economia','21 dic','Rio Times','https://www.riotimesonline.com/usa-canada-intelligence-brief-monday-december-21-2026/'],
+  ['Tempesta a Terranova','Scuole chiuse e case senza corrente nel centro e nell’ovest dell’isola.','Ambiente','21 dic','Yahoo News','https://ca.news.yahoo.com/latest-news-bulletin-december-21st-110015570.html']]},
+ CO:{n:'Colombia',items:[
+  ['Approvata la legge per salvare i conti','Il Congresso ha votato tagli alla spesa e tasse più alte contro la crisi dei conti pubblici.','Economia','21 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0200-gmt/']]},
+ CL:{n:'Cile',items:[
+  ['Si dimette il ministro del Lavoro','Tomás Rau lascia per divergenze con il governo di José Kast, mentre la disoccupazione è a livelli record.','Politica','21 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0200-gmt/'],
+  ['Allarme per il fiume Mapocho','Una perdita da una miniera ha inquinato il fiume che attraversa Santiago.','Ambiente','21 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0200-gmt/']]},
+ VE:{n:'Venezuela',items:[
+  ['Verso le elezioni del 2027','Secondo l’opposizione, a inizio 2027 si rinnoverà il Tribunale supremo e a fine anno si voterà per il presidente.','Politica','21 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/agenda-informativa-multisoporte-america-para-el-21-de-diciembre-2026/']]},
+ CU:{n:'Cuba',items:[
+  ['Nuove sanzioni dagli Stati Uniti','Il presidente Díaz-Canel parla delle “minacce più serie in quasi 70 anni”. La Cina ha condannato le sanzioni.','Politica','21 dic','Prensa Latina','https://www.prensa-latina.cu/2026/12/21/sintesis-de-cuba-629/']]},
+ BO:{n:'Bolivia',items:[
+  ['Nuova legge sugli investimenti','Il presidente Rodrigo Paz l’ha firmata per attirare capitali dall’estero. A Tarija si è tenuto anche un vertice con Uruguay e Paraguay.','Economia','dicembre','El Diario','https://www.eldiario.net/portal/2026/12/15/bolivia-uruguay-y-paraguay-fortalecen-integracion-regional/']]},
+ UY:{n:'Uruguay',items:[
+  ['Accordo con Bolivia e Paraguay','I tre Paesi collaboreranno su trasporti ed energia; con la Bolivia via libera ai “cieli aperti” per i voli.','Economia','14 dic','El Diario','https://www.eldiario.net/portal/2026/12/15/bolivia-uruguay-y-paraguay-fortalecen-integracion-regional/']]},
+ PY:{n:'Paraguay',items:[
+  ['Il fiume Paraguay esonda','Quasi 30.000 persone hanno dovuto lasciare casa nei quartieri lungo il fiume ad Asunción.','Ambiente','18 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/18/agenda-informativa-multisoporte-america-para-el-viernes-18-de-diciembre-de-2026/']]},
+ EC:{n:'Ecuador',items:[
+  ['Processo per l’omicidio Villavicencio','È iniziato il processo per l’uccisione del candidato presidente nel 2023: tra gli imputati un ex ministro.','Diritti','15 dic','Prensa Latina','https://www.prensa-latina.cu/2026/12/12/previsiones-principales-semana-del-13-al-19-de-diciembre-de-2026/']]},
+ GT:{n:'Guatemala',items:[
+  ['Scontro sul bilancio 2027','Il presidente Arévalo potrebbe porre il veto al bilancio approvato dal Congresso.','Politica','dicembre','Prensa Latina','https://www.prensa-latina.cu/2026/12/12/previsiones-principales-semana-del-13-al-19-de-diciembre-de-2026/']]},
+ BE:{n:'Belgio',items:[
+  ['Si dimette il primo ministro','Bart De Wever ha lasciato il 12 dicembre per il disaccordo sul bilancio 2027. Il governo resta in carica per gli affari correnti.','Politica','12 dic','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/geopolitical-radar-14-dicembre-2026']]},
+ NL:{n:'Paesi Bassi',items:[
+  ['Pensioni: un rapporto del governo','Analizza come compensare chi passa al nuovo sistema pensionistico.','Economia','4 dic','European Pensions','https://www.europeanpensions.net/ep/News-in-brief-4-December-2026.php']]},
+ IE:{n:'Irlanda',items:[
+  ['Ospitato il vertice europeo','L’Irlanda ha accolto i leader della Comunità politica europea; il premier Martin chiede un accordo sul bilancio UE entro fine anno.','Politica','novembre','Wikipedia','https://en.wikipedia.org/wiki/9th_European_Political_Community_Summit']]},
+ SE:{n:'Svezia',items:[
+  ['Nuovo ordine per i caccia Gripen','Contratto con Saab da circa 1,1 miliardi di corone. Intanto i Paesi nordici preparano un’aviazione comune.','Politica','21 dic','Defence Industry Europe','https://defence-industry.eu/nordic-air-power-denmark-finland-norway-and-sweden-forge-a-250-fighter-force-on-natos-northern-flank/']]},
+ NO:{n:'Norvegia',items:[
+  ['Nuovo patto di difesa nordico','Norvegia, Danimarca, Finlandia, Svezia e Islanda iniziano a scrivere un accordo comune sulla difesa.','Politica','15 dic','Etterretningen','https://www.etterretningen.no/2026/12/15/nordic-countries-begin-work-on-a-new-defence-agreement/']]},
+ FI:{n:'Finlandia',items:[
+  ['Un’aviazione comune con 250 caccia','Con Danimarca, Norvegia e Svezia nasce una flotta comune, più grande di quella di Francia, Germania o Regno Unito.','Politica','17 dic','Euromaidan Press','https://euromaidanpress.com/2026/12/17/bigger-than-frances-germanys-or-britains-nordic-countries-build-250-jet-air-force-to-protect-their-skies-from-russias-threat/']]},
+ DK:{n:'Danimarca',items:[
+  ['Piani comuni per le emergenze','I Paesi nordici collaboreranno per aiutare i loro cittadini bloccati in crisi all’estero.','Diritti','18 dic','The Copenhagen Post','https://cphpost.dk/2026-12-18/general/nordic-countries-strengthen-plans-to-evacuate-citizens-during-crises/']]},
+ IS:{n:'Islanda',items:[
+  ['Nel nuovo patto di difesa nordico','Anche l’Islanda partecipa al lavoro sul nuovo accordo con i Paesi vicini.','Politica','15 dic','Etterretningen','https://www.etterretningen.no/2026/12/15/nordic-countries-begin-work-on-a-new-defence-agreement/']]},
+ RO:{n:'Romania',items:[
+  ['Navi colpite da droni nel Mar Nero','Tre navi commerciali colpite nelle acque della Romania. L’UE mette 70 milioni di euro per i soccorsi in mare.','Politica','dicembre','Radio Romania International','https://www.rri.ro/en/news-and-current-affairs/newsflash/december-21-2026-update-id1096844.html'],
+  ['Bloccato l’ingresso nell’OCSE','Gli Stati Uniti fermano l’adesione di Romania, Bulgaria e Croazia per le dispute commerciali con l’UE.','Economia','dicembre','IntelliNews','https://www.intellinews.com/us-blocks-bulgaria-croatia-and-romania-from-joining-oecd/']]},
+ BG:{n:'Bulgaria',items:[
+  ['Bloccato l’ingresso nell’OCSE','Gli Stati Uniti fermano l’adesione all’organizzazione dei Paesi sviluppati.','Economia','dicembre','IntelliNews','https://www.intellinews.com/us-blocks-bulgaria-croatia-and-romania-from-joining-oecd/']]},
+ HR:{n:'Croazia',items:[
+  ['OCSE, ingresso bloccato','Il ministro degli Esteri dice che il Paese ha i requisiti, ma il processo è fermo per motivi esterni.','Economia','dicembre','IntelliNews','https://www.intellinews.com/us-blocks-bulgaria-croatia-and-romania-from-joining-oecd/']]},
+ HU:{n:'Ungheria',items:[
+  ['Elettricità cara','È il mercato elettrico più caro del Sud-Est Europa; raddoppia il gasdotto con la Croazia.','Economia','dicembre','Serbia Energy','https://serbia-energy.eu/market-news-roundup-cw51/']]},
+ CZ:{n:'Repubblica Ceca',items:[
+  ['Europei femminili di pallamano','Il Paese ospita il torneo insieme a Slovacchia, Polonia, Romania e Turchia.','Sport','dicembre','Radio Romania International','https://www.rri.ro/en/news-and-current-affairs/newsflash/december-3-2026-id1090392.html']]},
+ SK:{n:'Slovacchia',items:[
+  ['Europei femminili di pallamano','La Slovacchia è tra i Paesi che ospitano il torneo.','Sport','dicembre','Radio Romania International','https://www.rri.ro/en/news-and-current-affairs/newsflash/december-3-2026-id1090392.html']]},
+ IQ:{n:'Iraq',items:[
+  ['L’esercito entra a Jurf al-Sakhar','Le forze irachene sono entrate nella roccaforte di una milizia filo-iraniana; il premier scioglie tre brigate legate al gruppo.','Politica','17 dic','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/geopolitical-radar-21-dicembre-2026']]},
+ LB:{n:'Libano',items:[
+  ['Chiedere ai cittadini su Hezbollah','Il premier Nawaf Salam propone di consultare i cittadini sul divieto delle attività militari del gruppo.','Politica','21 dic','Radio Bullets','https://www.radiobullets.com/notiziari/21-dicembre-2026-notiziario-mondo/']]},
+ SY:{n:'Siria',items:[
+  ['Colpita una base dell’ONU','Quattro caschi blu nepalesi sono morti. Israele sospende i tiri di artiglieria verso Siria e Libano in attesa di un’indagine.','Politica','17 dic','ANSA','https://www.ansa.it/ansamed/it/notizie/rubriche/politica/2026/12/17/lidf-sospende-i-lanci-di-mortaio-in-siria-e-libano-dopo-lattacco-a-una-base_1c927c3a-a259-4fc3-b481-4e195d55623c.html']]},
+ JO:{n:'Giordania',items:[
+  ['Nove condanne a morte eseguite','Erano uomini condannati per terrorismo: è il numero più alto dal 2017.','Diritti','20 dic','Radio Bullets','https://www.radiobullets.com/notiziari/21-dicembre-2026-notiziario-mondo/']]},
+ PK:{n:'Pakistan',items:[
+  ['Tensione con Afghanistan e India','Il Pakistan accusa i due Paesi per l’attacco al grande progetto minerario di Reko Diq.','Politica','21 dic','24 News HD','https://24newshd.tv/21-Dec-2026/pakistan-shares-evidence-india-afghanistan-links-reko-diq-terror-attack-urge-global-nations-react']]},
+ AF:{n:'Afghanistan',items:[
+  ['Raid pakistano nel Nimroz','Secondo Kabul, un attacco aereo del Pakistan ha ucciso almeno tre soldati.','Politica','21 dic','Al Jazeera','https://www.aljazeera.com/where/pakistan/']]},
+ MY:{n:'Malesia',items:[
+  ['Un partito lascia il governo','Barisan Nasional esce dal governo del premier Anwar dopo settimane di tensioni.','Politica','16 dic','The Star','https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/17/asean-news-headlines-at-10pm-on-wednesday-dec-16-2026']]},
+ TH:{n:'Thailandia',items:[
+  ['L’addio alla regina madre Sirikit','Si è tenuta la cremazione reale; il crematorio è aperto al pubblico dal 20 al 22 dicembre.','Cultura','20 dic','SCMP','https://www.scmp.com/news/asia/southeast-asia']]},
+ PH:{n:'Filippine',items:[
+  ['Impeachment della vicepresidente','Il processo a Sara Duterte arriva al voto del Senato.','Politica','dicembre','SCMP','https://www.scmp.com/news/asia/southeast-asia']]},
+ SD:{n:'Sudan',items:[
+  ['Attacco con un drone','Almeno 43 civili uccisi, secondo un’organizzazione medica.','Diritti','dicembre','Al Jazeera','https://www.aljazeera.com/africa/']]},
+ CD:{n:'Rep. Dem. del Congo',items:[
+  ['Epidemia di Ebola nell’est','Il capo dell’OMS, in visita, chiede un cessate il fuoco per poter curare i malati.','Diritti','dicembre','Al Jazeera','https://www.aljazeera.com/africa/']]},
+ SN:{n:'Senegal',items:[
+  ['Naufragio di migranti','Una barca partita dal Senegal verso la Spagna si è rovesciata al largo della Mauritania: almeno 224 morti.','Diritti','1 dic','OkayAfrica','https://www.okayafrica.com/today-in-africa-december-1-2026-african-nations-turn-to-domestic-budgets-to-counter-us-hiv-aid-cuts-at-least-224-killed-in-atlantic-migrant-boat-tragedy-off-mauritania/1442449']]},
+ MR:{n:'Mauritania',items:[
+  ['Naufragio vicino a Nouadhibou','Al largo della città si è rovesciata una barca con 395 migranti diretti in Spagna.','Diritti','1 dic','OkayAfrica','https://www.okayafrica.com/today-in-africa-december-1-2026-african-nations-turn-to-domestic-budgets-to-counter-us-hiv-aid-cuts-at-least-224-killed-in-atlantic-migrant-boat-tragedy-off-mauritania/1442449']]},
+ KZ:{n:'Kazakistan',items:[
+  ['Firmata la dichiarazione TRIPP','Con Stati Uniti, Armenia, Azerbaigian, Turchia e Uzbekistan, per una nuova rotta commerciale nel Caucaso.','Economia','15 dic','Turan Center','https://turancenter.substack.com/p/monitor-65-december-7-december-14']]},
+ UZ:{n:'Uzbekistan',items:[
+  ['Stop all’export di benzina','Fino ad aprile 2027, per far fronte alla carenza di carburante nel Paese.','Economia','13 dic','Turan Center','https://turancenter.substack.com/p/monitor-65-december-7-december-14']]},
+ AZ:{n:'Azerbaigian',items:[
+  ['Firmata la dichiarazione TRIPP','Accordo con Stati Uniti e Paesi vicini su una nuova via di trasporto.','Economia','15 dic','JAMnews','https://jam-news.net/news-in-azerbaijan-armenia-georgia-14-18-december-2026/']]},
+ AM:{n:'Armenia',items:[
+  ['Pashinyan critica Baku','Il premier contesta la campagna dell’Azerbaigian sull’“Azerbaigian occidentale”.','Politica','dicembre','JAMnews','https://jam-news.net/news-in-azerbaijan-armenia-georgia-14-18-december-2026/']]},
+ GE:{n:'Georgia',items:[
+  ['Sentenza della Corte europea','La Corte europea dei diritti dell’uomo ritiene la Russia responsabile di violazioni in Abcasia.','Diritti','dicembre','JAMnews','https://jam-news.net/news-in-azerbaijan-armenia-georgia-14-18-december-2026/']]},
+ MM:{n:'Myanmar',items:[
+  ['Proteste contro la Corte dell’Aia','Centinaia di persone in piazza a Yangon e Mandalay contro la sentenza sul caso dei Rohingya.','Diritti','dicembre','Wikipedia','https://en.wikipedia.org/wiki/Portal:Current_events/December_2026']]},
+ NP:{n:'Nepal',items:[
+  ['Alluvioni di agosto','Il governo dichiara morte le persone ancora disperse, così le famiglie possono chiedere un risarcimento.','Ambiente','dicembre','Wikipedia','https://en.wikipedia.org/wiki/Portal:Current_events/December_2026']]},
+ LK:{n:'Sri Lanka',items:[
+  ['Blitz in un centro di truffe online','La polizia ha arrestato 120 stranieri a Colombo.','Diritti','dicembre','Wikipedia','https://en.wikipedia.org/wiki/Portal:Current_events/December_2026']]}
 };
 const cities=[
  {n:'Milano',c:[45.46,9.19],items:[
-  ['Milano Moda Uomo dal 15 al 19 gennaio','80 appuntamenti, tra cui 19 sfilate dal vivo.','Cultura','gennaio','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
+  ['Milano Moda Uomo dal 15 al 19 gennaio','80 appuntamenti, tra cui 19 sfilate dal vivo.','Cultura','dal 15 gen 2027','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
   ['Dopo le Olimpiadi nasce l’Unipol Dome','L’arena di Santa Giulia ora ospita concerti e spettacoli.','Sport','2026','Spazio Pontaccio','https://www.spaziopontaccio.it/milano-cortina-2026-cosa-resta-a-milano/']]},
  {n:'Roma',c:[41.9,12.5],items:[
-  ['Manovra: fiducia alla Camera','216 sì, 134 no e 4 astenuti. Oggi il voto finale.','Politica','21 dic','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/']]},
+  ['Manovra: fiducia alla Camera','216 sì, 134 no e 4 astenuti. Oggi il voto finale.','Politica','21 dic 2026','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/']]},
  {n:'Cortina',c:[46.54,12.14],items:[
   ['Gli impianti dopo i Giochi','Lo Stadio del ghiaccio torna alla vita sportiva della città; su altri impianti si discute ancora.','Sport','2026','Virgilio Sport','https://sport.virgilio.it/milano-cortina-2026-olimpiadi-eredita-legacy-giochi-925535']]},
  {n:'Venezia',c:[45.44,12.33],items:[
-  ['Leone d’oro a “Woman Unknown”','Ha vinto il film di May el-Toukhy, l’unica regista donna in gara.','Cultura','12 set','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']]}
+  ['Leone d’oro a “Woman Unknown”','Ha vinto il film di May el-Toukhy, l’unica regista donna in gara.','Cultura','12 set 2026','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']]}
 ];
 
 /* ---------- icone ---------- */
@@ -560,15 +1014,17 @@ let liked=load('polis-like',{}),saved=load('polis-save',{}),quiz=load('polis-qui
 let tab='feed',topic='Tutti',cat='Tutti';
 
 /* ---------- feed ---------- */
-const topics=['Tutti','Istituzioni','Economia','Europa','Voto','Moda','Sport','Trend','Personaggi famosi','Cinema'];
+const topics=['Tutti','Istituzioni','Economia','Europa','Mondo','Voto','Scuola','Ambiente','Moda','Sport','Trend','Personaggi famosi','Cinema'];
 function drawTopics(){$('topics').innerHTML=topics.map(t=>`<button class="pill" data-topic="${t}" aria-pressed="${t===topic}">${t==='Tutti'?'Oggi':t}</button>`).join('')}
 function drawFeed(){
  const list=order.map(i=>[posts[i],i]).filter(([p])=>topic==='Tutti'||p.k===topic);
  $('feed').innerHTML=list.map(([p,i],n)=>`
 <article class="post" data-i="${i}">
  <div class="slide front">
-  <div class="pic">${art(p,i)}
+  <div class="pic">${p.ph?`<img class="photo" src="img/${p.ph[0]}.jpg" alt="${esc(p.ph[4])}" loading="lazy">`:art(p,i)}
+   <span class="date">${ic('clock',14,2.4)} ${p.ago}</span>
    <span class="time">${p.min}</span>
+   ${p.ph?`<span class="credit">Foto: ${esc(p.ph[1])} · ${p.ph[2]}</span>`:''}
    <div class="cap"><span class="tag">${p.k}</span><h2>${p.nt}<br><span class="hl">${p.nh}</span></h2></div>
    <div class="side">
     <button data-like="${i}" aria-pressed="${!!liked[i]}" aria-label="Mi piace">${ic('heart',24)}</button>
@@ -577,7 +1033,7 @@ function drawFeed(){
    </div>
   </div>
   <div class="under">
-   <div class="who">${logo(18)}<b>POLIS</b> · ${p.ago} · fonte: ${p.src}</div>
+   <div class="who">${logo(18)}<b>POLIS</b> · fonte: ${p.src}</div>
    <p>${p.ns}</p>
    <div class="swipe">Scorri a destra<br>per capire la notizia<button class="go" data-go="1" aria-label="Approfondisci">${ic('arrow',22,2.6)}</button></div>
    <div class="dots">${list.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div>
@@ -587,7 +1043,7 @@ function drawFeed(){
   <div class="bar"><button data-go="0" aria-label="Torna al post">${ic('back',24,2.4)}</button><h2>Approfondimento</h2><span style="width:44px"></span></div>
   <div class="dbody">
    <h2>${p.nt} ${p.nh}</h2><span class="hl">la notizia spiegata</span>
-   <div class="box"><h3>Cosa è successo</h3><p>${p.ns}</p><p style="font-size:13px;color:var(--dim);margin-top:8px">Fonte: <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">${p.src}</a> · ${p.ago}</p></div>
+   <div class="box"><h3>Cosa è successo</h3><p>${p.ns}</p><p style="font-size:13px;color:var(--dim);margin-top:8px">Fonte: <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">${p.src}</a> · successo: ${p.ago}</p>${p.ph?`<p style="font-size:12px;color:var(--dim);margin-top:4px">${esc(photoNote(p))} (<a href="${p.ph[3]}" target="_blank" rel="noopener" style="color:var(--blue)">Wikimedia Commons</a>). Foto di repertorio, non scattata durante la notizia.</p>`:''}</div>
    <div class="box" style="background:var(--blue2);border-color:var(--blue2)"><span class="lab">Per capire la notizia</span><h3 style="font-size:18px;color:var(--blue)">${p.t} ${p.h}</h3><p>${p.s}</p></div>
    <div class="box"><h3>In parole semplici</h3><p>${p.easy}</p></div>
    <div class="box"><h3>Come funziona</h3><p>${p.how}</p></div>
@@ -604,7 +1060,7 @@ function drawFeed(){
  list.forEach(([,i])=>{if(quiz[i]!=null)markQuiz(i,quiz[i])});
  $('feed').scrollTop=0;
 }
-function logo(s){return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#e02020"/></svg>`}
+function logo(s){return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>`}
 function markQuiz(i,a){
  const p=posts[i],ok=p.q[2];
  document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{const j=+b.dataset.a;b.className=j===ok?'ok':(j===a?'no':'')});
@@ -648,11 +1104,16 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- parole ---------- */
+let gcat='Tutte';
+function drawGcats(){$('gcats').innerHTML=gcats.map(c=>`<button class="pill sm" data-gcat="${c}" aria-pressed="${c===gcat}">${c}</button>`).join('')}
 function drawList(){
  const q=$('q').value.trim().toLowerCase();
- const rows=glos.filter(g=>!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q));
+ const rows=glos.filter(g=>(gcat==='Tutte'||g[2]===gcat)&&(!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q)));
+ $('gcount').textContent=rows.length===1?'1 parola':`${rows.length} parole`;
  $('list').innerHTML=rows.length?rows.map(g=>`<li><button aria-expanded="false"><b>${g[0]}<i>+</i></b><span>${g[1]}</span></button></li>`).join(''):'<li class="empty">Nessuna parola trovata.</li>';
 }
+drawGcats();
+$('gcats').addEventListener('click',e=>{const b=e.target.closest('[data-gcat]');if(!b)return;gcat=b.dataset.gcat;drawGcats();drawList()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'–':'+'});
 $('q').addEventListener('input',()=>{drawList();snap()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',glos.map(g=>({Parola:g[0],Significato:g[1]}))));
