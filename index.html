@@ -244,6 +244,9 @@ a{color:inherit;font-weight:700}
 .zoom button{width:46px;height:46px;border-radius:50%;background:#fff;font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center}
 .mapwrap.open .zoom{display:none}
 #sat{position:absolute;left:0;top:0;z-index:2;width:92px;height:64px;margin:-32px 0 0 -46px;display:flex;align-items:flex-end;justify-content:center;visibility:hidden}
+.moon{position:absolute;right:22px;bottom:calc(100% - 37px - max(8px,env(safe-area-inset-top)));width:32px;opacity:0;transform:translateY(30px) rotate(-20deg);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.3,1);pointer-events:none!important}
+.night .moon{opacity:1;transform:none}
+.night #sat span{background:var(--yel);color:var(--k)}
 #sat span{background:var(--k);color:#fff;border-radius:99px;font-size:12px;font-weight:800;padding:2px 10px;transform:translateY(8px)}
 #sat svg{display:none}
 #sat.flat svg{display:block;position:absolute;left:26px;top:6px}
@@ -340,6 +343,7 @@ nav button:focus-visible,.bar button:focus-visible{outline-color:#fff;outline-of
  .mtop{position:absolute;left:0;top:0;width:min(430px,calc(100% - 440px));padding:34px 0 0 40px}
  .mtop h2{font-size:52px;margin:0 0 20px}
  .mapwrap{position:absolute;inset:0}
+ .moon{left:44px;right:auto;top:44px;bottom:auto;width:74px}
  .mstat{left:40px;bottom:32px;right:auto}
  #sat{width:130px;height:150px;margin:-75px 0 0 -65px}
  .mstat b{font-size:min(150px,20vh)}.mstat span{font-size:22px}.mstat small{font-size:15px}
@@ -392,7 +396,7 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
         <canvas id="globe" tabindex="0" role="img" aria-label="Globo con le notizie dal mondo. Si gira con le frecce e si ingrandisce con più e meno. Per scegliere un Paese usa la ricerca."></canvas>
         <button id="sat" aria-label="Notizie dallo spazio"><svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 8h12v14H0zM28 8h12v14H28z" fill="#4fc3ff" stroke="#0d0d12" stroke-width="2"/><path d="M12 14h16v2H12z" fill="#0d0d12"/><path d="M14 7h12v16H14z" fill="#fff" stroke="#0d0d12" stroke-width="2"/></svg><span>Spazio</span></button>
         <div class="mtop">
-          <h2>Il mondo, adesso</h2>
+          <h2>Il mondo, adesso</h2><svg class="moon" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 4a17 17 0 1 0 9 24A15 15 0 0 1 27 4z" fill="#ffd21f"/></svg>
           <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" type="search" placeholder="Cerca Paese, città o spazio" aria-label="Cerca Paese o città" autocomplete="off" list="places"></label>
           <datalist id="places"></datalist>
           <div class="pills" id="cats"></div>
@@ -1357,7 +1361,7 @@ function openPop(title,sub,items,none){
 function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remove('open');G.sel=null;G.pin=-1;if(G.back)flyTo([-G.lam,-G.phi],G.back);G.follow=G.back=0;wake()}
 
 /* stato del globo */
-const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16,orb:0,follow:0,back:0,up:0,side:0};
+const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16,orb:0,follow:0,back:0,up:0,side:0,night:0};
 const KMIN=.8,KMAX=9;
 const shapes=typeof Geo!=='undefined'&&window.WORLD?Geo.feature(WORLD,WORLD.objects.countries).features:[];
 shapes.forEach((f,i)=>{f.mid=Geo.geoCentroid(f);
@@ -1403,7 +1407,12 @@ function place(){
 function aim(){proj.scale(radius()*G.k).translate([G.cx,G.cy]).rotate([G.lam,G.phi])}
 // i Paesi con più notizie sono più alti; quello scelto si alza e diventa bianco
 const GREYS=['#cfcfd9','#e6e6ed','#b3b3c1','#dadae3','#c1c1cd'].map(rgb),WHITE=[255,255,255];
-function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREYS[f.tone],h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
+// di notte: tutto vira al blu, i Paesi con notizie restano più accesi degli altri
+const NIGHT={bg:[10,12,40],disc:[27,30,84],sea:[24,22,92]},blend=(a,b,n)=>a.map((v,i)=>v+(b[i]-v)*n);
+const dusk=(c,on)=>G.night?blend(c,on?[c[0]*.66,c[1]*.66,c[2]*.78+14]:[c[0]*.34,c[1]*.37,c[2]*.58],G.night):c;
+const sky=()=>{const n=G.night;return n?{bg:blend(look.bg,NIGHT.bg,n),disc:blend(look.disc,NIGHT.disc,n),sea:blend(look.sea,NIGHT.sea,n)}:look};
+const STARS=Array.from({length:90},(_,i)=>[i*.754877%1,i*.569840%1,.7+i*.37%1*1.1]);
+function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:dusk(on?rgb(landOf(f)):GREYS[f.tone],on),h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
 
 /* icone: una per Paese, ferma, con il tema della sua notizia; se sono troppo vicine ne resta una sola */
 const ICON=big.matches?24:18;let shown=new Set();
@@ -1426,18 +1435,18 @@ function satellite(){
 }
 $('sat').classList.toggle('flat',!R3);
 function draw(t){
- $('v-map').classList.toggle('deep',G.k>1.12);if(!R3)aim();satellite();
- if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,look,state,pins,t,G.dt,icons())}
+ $('v-map').classList.toggle('deep',G.k>1.12);if(!R3)aim();satellite();const now=sky();
+ if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,now,state,pins,t,G.dt,icons())}
  cx.setTransform(G.d,0,0,G.d,0,0);
- cx.fillStyle=hex(look.bg);cx.fillRect(0,0,G.w,G.h);
-
- cx.beginPath();for(let a=0;a<=96;a++){const th=a/96*Math.PI*2,q=radius()*G.k*(1.24+.05*Math.sin(th*7+t*.25));cx[a?'lineTo':'moveTo'](G.cx+Math.cos(th)*q,G.cy+Math.sin(th)*q)}cx.fillStyle=hex(look.disc);cx.fill();
- cx.beginPath();path({type:'Sphere'});cx.fillStyle=hex(look.sea);cx.fill();
+ cx.fillStyle=hex(now.bg);cx.fillRect(0,0,G.w,G.h);
+ if(G.night){cx.globalAlpha=G.night;cx.fillStyle='#fff';STARS.forEach(([x,y,r])=>{cx.beginPath();cx.arc(x*G.w,y*G.h,r,0,7);cx.fill()});cx.globalAlpha=1}
+ cx.beginPath();for(let a=0;a<=96;a++){const th=a/96*Math.PI*2,q=radius()*G.k*(1.24+.05*Math.sin(th*7+t*.25));cx[a?'lineTo':'moveTo'](G.cx+Math.cos(th)*q,G.cy+Math.sin(th)*q)}cx.fillStyle=hex(now.disc);cx.fill();
+ cx.beginPath();path({type:'Sphere'});cx.fillStyle=hex(now.sea);cx.fill();
  cx.beginPath();path(grid);cx.strokeStyle='#ffffff1f';cx.lineWidth=1;cx.stroke();
  cx.lineJoin='round';
  cx.lineWidth=.6;const fill=(c,ok)=>{cx.beginPath();shapes.forEach(f=>{if(f.id!==G.sel&&ok(f))path(f)});cx.fillStyle=cx.strokeStyle=c;cx.fill();cx.stroke()};
- GREYS.forEach((c,j)=>fill(hex(c),f=>!lit(f)&&f.tone===j));
- LOOK[cat].land.forEach(c=>fill(c,f=>lit(f)&&landOf(f)===c));
+ GREYS.forEach((c,j)=>fill(hex(dusk(c)),f=>!lit(f)&&f.tone===j));
+ LOOK[cat].land.forEach(c=>fill(hex(dusk(rgb(c),true)),f=>lit(f)&&landOf(f)===c));
  const s=G.sel&&shape(G.sel);
  if(s){cx.beginPath();path(s);cx.strokeStyle=lit(s)?landOf(s):'#8a8a99';cx.lineWidth=5;cx.stroke();cx.fillStyle='#fff';cx.fill()}
  if(G.k>=2)pins().forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.i===G.pin?10:7,0,7);cx.fillStyle=p.i===G.pin?PAL.rosa:'#0d0d12';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()});
@@ -1454,6 +1463,9 @@ function frame(now){
  // il satellite gira sempre; quando lo si segue rallenta, così il mondo non scorre troppo in fretta sotto
  if(!calm.matches)G.orb+=dt*.00032*(G.follow?.45:1);
  const soft=calm.matches?1:1-Math.exp(-dt/260);let lift=0;
+ // la notte scende quando si apre la vista del satellite e finisce quando la si chiude
+ const dark=G.back?1:0;if(Math.abs(dark-G.night)>.004){G.night+=(dark-G.night)*soft;busy=true}else G.night=dark;
+ $('v-map').classList.toggle('night',!!dark);
  if(G.follow){
   const y=Math.sin(.5)*Math.sin(G.orb),dl=wrap(-57.3*Math.atan2(Math.cos(G.orb),Math.cos(.5)*Math.sin(G.orb))-G.lam),dp=-57.3*Math.asin(y)-G.phi;
   G.lam=wrap(G.lam+dl*soft);G.phi+=dp*soft;G.k+=(G.follow-G.k)*soft;
@@ -1505,7 +1517,7 @@ function showCountry(code){
 }
 function showCity(i){const c=cities[i];G.follow=G.back=0;G.sel=null;G.pin=i;flyTo([c.c[1],c.c[0]],6);openPop(c.n,'Italia',fit(c.items))}
 // oltre ad aprire le notizie, la visuale si aggancia al satellite e lo segue finché non si chiude o si trascina il globo
-function showSpace(){G.sel=null;G.pin=-1;G.fly=null;G.vx=G.vy=0;G.back=G.back||Math.min(G.k,1);G.follow=1.55;openPop('Notizie dallo spazio','',space);wake()}
+function showSpace(){G.sel=null;G.pin=-1;G.fly=null;G.vx=G.vy=0;G.back=G.back||Math.min(G.k,1);G.follow=big.matches?1.45:1.3;openPop('Notizie dallo spazio','',space);wake()}
 $('sat').onclick=showSpace;
 
 /* dita, mouse, rotella, tastiera */

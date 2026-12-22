@@ -50,8 +50,11 @@ uniform vec3 uSea;uniform float uFlat;
 void main(){o=uFlat>.5?vec4(0.,0.,0.,1.):vec4(uSea,1.);}`;
 // sfondo: tinta piatta e una sola sagoma ondulata dietro al globo
 const BACK_FS=`
-uniform vec2 uRes;uniform vec3 uO;uniform vec3 uBase,uDisc;uniform float uDpr;uniform vec4 uHalo;uniform float uT;out vec4 o;
-void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr-uO.xy;o=vec4(mix(uDisc,uBase,smoothstep(-.7,.7,length(p-uHalo.xy)-uHalo.z*(1.24+.05*sin(atan(p.y-uHalo.y,p.x-uHalo.x)*7.+uT*.25)))),1.);}`;
+uniform vec2 uRes;uniform vec3 uO;uniform vec3 uBase,uDisc;uniform float uDpr;uniform vec4 uHalo;uniform float uT,uNight;out vec4 o;
+float rnd(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+// stelle: una ogni tanto su una griglia, ognuna brilla con il suo ritmo
+float stars(vec2 p){vec2 c=floor(p/30.),q=fract(p/30.)*30.;float a=rnd(c);if(a<.45)return 0.;vec2 s=vec2(5.)+20.*vec2(rnd(c+7.),rnd(c+13.));return (1.-smoothstep(-.6,.6,length(q-s)-mix(.6,1.7,a*a*a)))*(.7+.3*sin(uT*1.6+a*40.));}
+void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr-uO.xy;o=vec4(mix(uDisc,uBase,smoothstep(-.7,.7,length(p-uHalo.xy)-uHalo.z*(1.24+.05*sin(atan(p.y-uHalo.y,p.x-uHalo.x)*7.+uT*.25)))),1.);if(uNight>0.)o.rgb+=(vec3(1.)-o.rgb)*stars(p+uO.xy)*uNight;}`;
 const PIN_VS=`layout(location=0) in vec4 aP;${VIEW}uniform float uDpr;out float vK;out float vSel;
 void main(){vec3 v=tip(turn(globe(aP.xy)*aP.z)-vec3(0.,0.,uCam.x));gl_Position=clip(v);float s=abs(aP.w);vK=s>6.?1.:0.;vSel=aP.w<0.?1.:0.;gl_PointSize=s*uDpr;}`;
 const PIN_FS=`in float vK,vSel;out vec4 o;
@@ -207,7 +210,7 @@ function make(cv,shapes,colors){
   // sfondo
   gl.disable(gl.DEPTH_TEST);gl.useProgram(r.back.p);let u=r.back.u;
   const c=tip(m,[0,0,0]),dc=Math.hypot(c[0],c[1],m.cam[1]-c[2]),hc=toScreen(G,m,c),hr=m.cam[1]*m.s/Math.sqrt(Math.max(.05,dc*dc-1));
-  gl.uniform2f(u.uRes,G.w,G.h);gl.uniform1f(u.uDpr,cv.height/G.h);gl.uniform3f(u.uO,G.cx,G.cy,0);gl.uniform3fv(u.uBase,m.bg);gl.uniform3fv(u.uDisc,f(look.disc));gl.uniform1f(u.uT,t);gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
+  gl.uniform2f(u.uRes,G.w,G.h);gl.uniform1f(u.uDpr,cv.height/G.h);gl.uniform3f(u.uO,G.cx,G.cy,0);gl.uniform3fv(u.uBase,m.bg);gl.uniform3fv(u.uDisc,f(look.disc));gl.uniform1f(u.uT,t);gl.uniform1f(u.uNight,G.night);gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
   gl.bindVertexArray(r.gNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
   // mare e terre
   view(r.sea,G,m);gl.uniform1f(r.sea.u.uFlat,0);gl.uniform3fv(r.sea.u.uSea,f(look.sea));gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
