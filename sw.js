@@ -1,7 +1,7 @@
 // Fa funzionare POLIS anche senza connessione.
 // Prima prova la rete (così le modifiche si vedono subito), poi la copia salvata.
-const CACHE = 'polis-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/geo.min.js', 'lib/world-110m.js',
+const CACHE = 'polis-v4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/geo.min.js', 'lib/world-110m.js', 'js/gl.js', 'js/globo3d.js', 'js/scena.js',
   'lib/inter.woff2', 'lib/inter-italic.woff2', 'icons/icon-180.png', 'icons/icon-192.png',
   'img/ariston.jpg', 'img/camera.jpg', 'img/euro.jpg', 'img/nave.jpg', 'img/negozio.jpg', 'img/oscar.jpg', 'img/quirinale.jpg', 'img/senato.jpg', 'img/sfilata.jpg', 'img/stadio.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
