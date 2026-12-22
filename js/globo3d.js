@@ -1,7 +1,7 @@
-// Globo in WebGL2: Paesi in rilievo, acqua che si muove, icone animate e un satellite in orbita.
+// Globo in WebGL2: Paesi in rilievo, mare a tinta piatta, icone animate e un satellite in orbita.
 // Le coordinate "vista" hanno x a destra, y in alto, z verso chi guarda; il raggio della Terra è 1.
 window.Globo3D=(()=>{
-const RAD=Math.PI/180,SHADOW=1536;
+const RAD=Math.PI/180;
 const VIEW=`
 uniform vec4 uC;   // sin/cos longitudine, sin/cos latitudine del centro
 uniform vec4 uCam; // perno, distanza, cos e sin dell'inclinazione
@@ -13,13 +13,12 @@ vec4 clip(vec3 v){float w=uCam.y-v.z,n=max(.04,uCam.y-1.4),f=uCam.y+2.4;return v
 `;
 const LIGHT=`
 uniform mat3 uL;   // assi della luce (ultima colonna: direzione)
-uniform float uE;  // ampiezza dell'ombra
 `;
 const LAND_VS=`
 layout(location=0) in vec2 aLL;layout(location=1) in vec2 aN;layout(location=2) in vec2 aI;
 uniform sampler2D uTab;uniform float uLift;
 ${VIEW}${LIGHT}
-out vec3 vV,vN,vCol,vS;out float vT,vWall,vLit;flat out float vId;
+out vec3 vV,vN,vCol;out float vT,vWall,vLit;flat out float vId;
 void main(){
  vec4 c=texelFetch(uTab,ivec2(int(aI.x),0),0),e=texelFetch(uTab,ivec2(int(aI.x),1),0);
  vec3 g=globe(aLL),east=vec3(cos(aLL.x),0.,-sin(aLL.x)),north=cross(g,east);
@@ -29,68 +28,39 @@ void main(){
  vWall=dot(aN,aN)>.1?1.:0.;
  vN=tip(turn(vWall>.5?normalize(east*aN.x+north*aN.y):g));
  vV=v;vCol=c.rgb;vT=aI.y;vId=aI.x;vLit=e.r;
- vS=vec3(dot(v,uL[0])/uE,dot(v,uL[1])/uE,dot(v,uL[2])/3.);
-#ifdef DEPTH
- gl_Position=vec4(vS.xy,-vS.z,1.);
-#else
  gl_Position=clip(v);
-#endif
-}`;
-const SHADE=`
-uniform sampler2DShadow uSh;uniform vec3 uBg;
-float shadow(vec3 s,float bias){
- if(max(abs(s.x),abs(s.y))>.98)return 1.;
- vec3 c=vec3(s.xy*.5+.5,-s.z*.5+.5-bias);float o=0.,t=1.3/${SHADOW}.;
- for(int i=0;i<9;i++)o+=texture(uSh,c+vec3(float(i%3-1)*t,float(i/3-1)*t,0.));
- return o/9.;
 }`;
 const LAND_FS=`
-in vec3 vV,vN,vCol,vS;in float vT,vWall,vLit;flat in float vId;out vec4 o;
-${LIGHT}${SHADE}uniform vec4 uCam;
+in vec3 vV,vN,vCol;in float vT,vWall,vLit;flat in float vId;out vec4 o;
+${LIGHT}uniform vec4 uCam;
 void main(){
- vec3 N=normalize(vN),L=uL[2],V=normalize(vec3(0.,0.,uCam.y)-vV),H=normalize(L+V);
- float nl=dot(N,L),d=max(nl,0.),s=mix(1.,shadow(vS,.0022),smoothstep(-.02,.12,nl));
- float f=pow(1.-max(dot(N,V),0.),3.);
- vec3 c=vCol*mix(.90,1.04,smoothstep(0.,.7,d))*mix(.90,1.,s);
+ vec3 N=normalize(vN),L=uL[2];
+ float nl=dot(N,L),d=max(nl,0.);
+ vec3 c=vCol;
  if(vWall>.5){c=vCol*mix(.74,.86,d);c+=vCol*.35*smoothstep(.86,1.,vT);}
- else c+=(pow(max(dot(N,H),0.),70.)*.16+f*.16)*mix(vec3(.35),vec3(1.),vLit);
- 
  o=vec4(c,1.);
 }`;
-const PICK_FS='in vec3 vV,vN,vCol,vS;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4((vId+1.)/255.,vLit,0.,1.);}';
-const VOID_FS='void main(){}';
-const LINE_FS='in vec3 vV,vN,vCol,vS;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4(mix(vCol,vec3(1.),.62),1.);}';
+const PICK_FS='in vec3 vV,vN,vCol;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4((vId+1.)/255.,vLit,0.,1.);}';
+const LINE_FS='in vec3 vV,vN,vCol;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4(vec3(.05),1.);}';
 const SEA_VS=`layout(location=0) in vec2 aLL;${VIEW}${LIGHT}
-out vec3 vV,vN,vS,vG;
-void main(){vec3 g=globe(aLL),v=tip(turn(g)-vec3(0.,0.,uCam.x));vN=tip(turn(g));vV=v;vG=vec3(cos(aLL.y)*sin(aLL.x),sin(aLL.y),cos(aLL.y)*cos(aLL.x));vS=vec3(dot(v,uL[0])/uE,dot(v,uL[1])/uE,dot(v,uL[2])/3.);gl_Position=clip(v);}`;
+out vec3 vV,vN;
+void main(){vec3 g=globe(aLL),v=tip(turn(g)-vec3(0.,0.,uCam.x));vN=tip(turn(g));vV=v;gl_Position=clip(v);}`;
 const SEA_FS=`
-in vec3 vV,vN,vS,vG;out vec4 o;
-${LIGHT}${SHADE}uniform vec4 uCam;uniform vec3 uSea;uniform float uT,uFlat;
-// increspature: creste sottili che si inseguono sulla superficie della sfera
-float crest(vec3 p,float t){for(int i=0;i<3;i++)p+=.62*sin(p.yzx*1.35+vec3(t,t*.8,-t*.9)+float(i));float v=sin(p.x)+sin(p.y)+sin(p.z);return 1.-smoothstep(0.,.42,abs(v));}
-void main(){
- if(uFlat>.5){o=vec4(0.,0.,0.,1.);return;}
- vec3 N=normalize(vN),L=uL[2],V=normalize(vec3(0.,0.,uCam.y)-vV),G=normalize(vG);
- float d=max(dot(N,L),0.),s=mix(1.,shadow(vS,.003),smoothstep(0.,.1,dot(N,L))),f=pow(1.-max(dot(N,V),0.),2.6);
- float a=crest(G*8.5,uT*.55),b=crest(G.zxy*15.+3.,uT*.8),swell=.5+.5*sin(G.y*9.+G.x*5.+sin(G.z*7.+uT*.5)*1.6-uT*.7);
- vec3 c=uSea*mix(.97,1.05,d)*mix(.95,1.,s);
- c=mix(c,uSea*.93,swell*.55);
- c=mix(c,vec3(1.),(a*.36+b*.16)*(1.-f*.7));
- c=mix(c,vec3(1.),f*.30);
- o=vec4(c,1.);
-}`;
-// sfondo: tinta piatta e un solo disco dietro al globo
+in vec3 vV,vN;out vec4 o;
+uniform vec3 uSea;uniform float uFlat;
+void main(){o=uFlat>.5?vec4(0.,0.,0.,1.):vec4(uSea,1.);}`;
+// sfondo: tinta piatta e una sola sagoma ondulata dietro al globo
 const BACK_FS=`
-uniform vec2 uRes;uniform vec3 uO;uniform vec3 uBase,uDisc;uniform float uDpr;uniform vec4 uHalo;out vec4 o;
-void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr-uO.xy;o=vec4(mix(uDisc,uBase,smoothstep(-.7,.7,length(p-uHalo.xy)-uHalo.z*1.2)),1.);}`;
+uniform vec2 uRes;uniform vec3 uO;uniform vec3 uBase,uDisc;uniform float uDpr;uniform vec4 uHalo;uniform float uT;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr-uO.xy;o=vec4(mix(uDisc,uBase,smoothstep(-.7,.7,length(p-uHalo.xy)-uHalo.z*(1.24+.05*sin(atan(p.y-uHalo.y,p.x-uHalo.x)*7.+uT*.25)))),1.);}`;
 const PIN_VS=`layout(location=0) in vec4 aP;${VIEW}uniform float uDpr;out float vK;out float vSel;
 void main(){vec3 v=tip(turn(globe(aP.xy)*aP.z)-vec3(0.,0.,uCam.x));gl_Position=clip(v);float s=abs(aP.w);vK=s>6.?1.:0.;vSel=aP.w<0.?1.:0.;gl_PointSize=s*uDpr;}`;
 const PIN_FS=`in float vK,vSel;out vec4 o;
 void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;
- if(vK<.5){o=vec4(vSel>.5?vec3(1.):vec3(.11,.145,.27),1.);return;}
- vec3 N=vec3(p.x,-p.y,sqrt(1.-r)),L=normalize(vec3(-.5,.65,.6));vec3 b=vSel>.5?vec3(.98,.64,.58):vec3(1.);
+ if(vK<.5){o=vec4(vSel>.5?vec3(1.):vec3(.05),1.);return;}
+ vec3 N=vec3(p.x,-p.y,sqrt(1.-r)),L=normalize(vec3(-.5,.65,.6));vec3 b=vSel>.5?vec3(1.,.44,.71):vec3(1.);
  vec3 c=b*(.88+.14*max(dot(N,L),0.));
- o=vec4(mix(c,vec3(.11,.145,.27),smoothstep(.62,.72,r)),1.);}`;
+ o=vec4(mix(c,vec3(.05),smoothstep(.62,.72,r)),1.);}`;
 
 // icone animate dei Paesi: un punto per icona, con la figura presa da un atlante disegnato a mano
 const MARK_VS=`layout(location=0) in vec4 aP;layout(location=1) in vec3 aQ;${VIEW}uniform float uDpr;flat out vec3 vQ;
@@ -106,12 +76,12 @@ function atlas(colors){
  const S=[
   ()=>{g.beginPath();g.moveTo(46,96);g.lineTo(46,34);g.stroke();g.beginPath();g.moveTo(46,36);g.bezierCurveTo(60,26,72,46,90,36);g.lineTo(90,66);g.bezierCurveTo(72,76,60,56,46,66);g.closePath();g.fill();g.stroke()},
   ()=>{g.beginPath();g.arc(70,64,24,.75,5.53);g.stroke();g.beginPath();g.moveTo(36,56);g.lineTo(70,56);g.moveTo(36,72);g.lineTo(68,72);g.stroke()},
-  ()=>{g.beginPath();g.moveTo(40,86);g.bezierCurveTo(30,46,60,34,92,34);g.bezierCurveTo(94,70,76,96,40,86);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(46,82);g.lineTo(74,54);g.stroke()},
+  ()=>{g.beginPath();g.moveTo(40,86);g.bezierCurveTo(30,46,60,34,92,34);g.bezierCurveTo(94,70,76,96,40,86);g.fill();g.strokeStyle='#0d0d12';g.lineWidth=6;g.beginPath();g.moveTo(46,82);g.lineTo(74,54);g.stroke()},
   ()=>{g.beginPath();g.moveTo(64,32);g.lineTo(64,94);g.moveTo(48,94);g.lineTo(80,94);g.moveTo(36,42);g.lineTo(92,42);g.stroke();[36,92].forEach(x=>{g.beginPath();g.arc(x,62,15,0,Math.PI);g.closePath();g.fill()})},
   ()=>{g.beginPath();g.arc(64,64,32,0,7);g.stroke();g.beginPath();for(let i=0;i<5;i++)g.lineTo(64+13*Math.sin(i*1.2566),64-13*Math.cos(i*1.2566));g.closePath();g.fill();for(let i=0;i<5;i++){g.beginPath();g.moveTo(64+13*Math.sin(i*1.2566),64-13*Math.cos(i*1.2566));g.lineTo(64+31*Math.sin(i*1.2566),64-31*Math.cos(i*1.2566));g.stroke()}},
   ()=>{g.beginPath();for(let i=0;i<10;i++){const r=i%2?16:36;g.lineTo(64+r*Math.sin(i*.6283),64-r*Math.cos(i*.6283))}g.closePath();g.fill();g.stroke()}
  ];
- S.forEach((f,i)=>{g.save();g.translate(i*128,0);g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.fillStyle=g.strokeStyle=colors[i];g.lineWidth=8;f();g.restore()});
+ S.forEach((f,i)=>{g.save();g.translate(i*128,0);g.fillStyle='#0d0d12';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.fillStyle=g.strokeStyle=colors[i];g.lineWidth=8;f();g.restore()});
  return sheet=c;
 }
 
@@ -168,16 +138,13 @@ function make(cv,shapes,colors){
  let r={};
  function init(){
   r={};
-  r.land=GLK.program(gl,LAND_VS,LAND_FS);r.depth=GLK.program(gl,'#define DEPTH\n'+LAND_VS,VOID_FS);r.pick=GLK.program(gl,LAND_VS,PICK_FS);r.line=GLK.program(gl,LAND_VS,LINE_FS);
+  r.land=GLK.program(gl,LAND_VS,LAND_FS);r.pick=GLK.program(gl,LAND_VS,PICK_FS);r.line=GLK.program(gl,LAND_VS,LINE_FS);
   r.sea=GLK.program(gl,SEA_VS,SEA_FS);r.back=GLK.program(gl,GLK.QUAD,BACK_FS);r.pin=GLK.program(gl,PIN_VS,PIN_FS);r.mark=GLK.program(gl,MARK_VS,MARK_FS);r.solid=GLK.program(gl,SOLID_VS,SOLID_FS);
   const vao=(arr,attrs,stride,use)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);if(arr)gl.bufferData(gl.ARRAY_BUFFER,arr,use||gl.STATIC_DRAW);attrs.forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4)});return {v,b}};
   r.gLand=vao(geo,[[2,0],[2,2],[2,4]],6);r.gSea=vao(sea,[[2,0]],2);r.gPin=vao(null,[[4,0]],4);r.gMark=vao(null,[[4,0],[3,4]],7);r.gSolid=vao(null,[[3,0],[3,3]],6);r.gNone=gl.createVertexArray();
   r.at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.at);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas(colors));gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
   gl.bindVertexArray(null);
   r.tab=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.tab);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST));
-  r.sh=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.sh);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SHADOW,SHADOW);
-  [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-  r.fsh=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,r.fsh);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,r.sh,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
   r.fpk=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,r.fpk);
   const c=gl.createRenderbuffer(),z=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,c);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,37,37);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,c);
   gl.bindRenderbuffer(gl.RENDERBUFFER,z);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,37,37);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,z);
@@ -202,7 +169,7 @@ function make(cv,shapes,colors){
  const toScreen=(G,m,v)=>{const w=m.cam[1]-v[2];return [G.cx+v[0]*m.cam[1]*m.s/w,G.cy-v[1]*m.cam[1]*m.s/w]};
  function view(p,G,m){
   gl.useProgram(p.p);const u=p.u;gl.uniform4fv(u.uC,m.C);gl.uniform4fv(u.uCam,m.cam);gl.uniform4f(u.uP,2*m.s/G.w,2*m.s/G.h,G.cx/G.w*2-1,1-G.cy/G.h*2);
-  if(u.uL)gl.uniformMatrix3fv(u.uL,false,axes);if(u.uE)gl.uniform1f(u.uE,m.E);if(u.uTab)gl.uniform1i(u.uTab,0);if(u.uSh)gl.uniform1i(u.uSh,1);if(u.uLift)gl.uniform1f(u.uLift,0);if(u.uBg&&m.bg)gl.uniform3fv(u.uBg,m.bg);
+  if(u.uL)gl.uniformMatrix3fv(u.uL,false,axes);if(u.uTab)gl.uniform1i(u.uTab,0);if(u.uLift)gl.uniform1f(u.uLift,0);
  }
  const land=()=>{gl.bindVertexArray(r.gLand.v);gl.drawArrays(gl.TRIANGLES,0,nT+nW)};
  // colori e altezze scivolano verso il nuovo valore: i Paesi salgono e scendono
@@ -231,24 +198,21 @@ function make(cv,shapes,colors){
   const box=(c,h,k)=>[[0,1,2],[1,2,0],[2,0,1]].forEach(([i,j,l])=>[-1,1].forEach(s=>{const N=[0,0,0];N[i]=s;const wn=tip({cam:[0,0,m.cam[2],m.cam[3]]},turn(m,[0,1,2].map(z=>X[z]*N[0]+Y[z]*N[1]+n[z]*N[2]))),g=.82+.2*Math.max(0,wn[0]*L[0]+wn[1]*L[1]+wn[2]*L[2]),K=k.map(v=>v*g);
    [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([p,q])=>{const v=[...c];v[i]+=s*h[i];v[j]+=p*h[j];v[l]+=q*h[l];put(v,K)})}));
   box([0,0,0],[.030,.024,.030],[1,1,1]);box([0,0,-.040],[.014,.014,.012],[.98,.72,.42]);box([0,0,0],[.005,.150,.005],[.45,.5,.65]);
-  [-1,1].forEach(s=>[0,1,2].forEach(j=>box([0,s*(.056+j*.036),0],[.034,.0155,.003],[.30,.39,.72])));
+  [-1,1].forEach(s=>[0,1,2].forEach(j=>box([0,s*(.056+j*.036),0],[.034,.0155,.003],[.31,.76,1.])));
   return out;
  }
  function draw(G,look,state,pins,t,dt,marks=[]){
   if(lost)return false;
-  const m=camera(G),moving=table(state,dt),f=c=>c.map(v=>v/255);m.bg=f(look.bg);m.E=Math.max(.3,Math.min(1.25,2.3/G.k));
+  const m=camera(G),moving=table(state,dt),f=c=>c.map(v=>v/255);m.bg=f(look.bg);
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,r.fsh);gl.viewport(0,0,SHADOW,SHADOW);gl.clear(gl.DEPTH_BUFFER_BIT);view(r.depth,G,m);land();
-  gl.bindTexture(gl.TEXTURE_2D,r.sh);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   // sfondo
   gl.disable(gl.DEPTH_TEST);gl.useProgram(r.back.p);let u=r.back.u;
   const c=tip(m,[0,0,0]),dc=Math.hypot(c[0],c[1],m.cam[1]-c[2]),hc=toScreen(G,m,c),hr=m.cam[1]*m.s/Math.sqrt(Math.max(.05,dc*dc-1));
-  gl.uniform2f(u.uRes,G.w,G.h);gl.uniform1f(u.uDpr,cv.height/G.h);gl.uniform3f(u.uO,G.cx,G.cy,0);gl.uniform3fv(u.uBase,m.bg);gl.uniform3fv(u.uDisc,f(look.disc));gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
+  gl.uniform2f(u.uRes,G.w,G.h);gl.uniform1f(u.uDpr,cv.height/G.h);gl.uniform3f(u.uO,G.cx,G.cy,0);gl.uniform3fv(u.uBase,m.bg);gl.uniform3fv(u.uDisc,f(look.disc));gl.uniform1f(u.uT,t);gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
   gl.bindVertexArray(r.gNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
   // mare, terre, confini
-  view(r.sea,G,m);gl.uniform1f(r.sea.u.uT,t);gl.uniform1f(r.sea.u.uFlat,0);gl.uniform3fv(r.sea.u.uSea,f(look.sea));gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
+  view(r.sea,G,m);gl.uniform1f(r.sea.u.uFlat,0);gl.uniform3fv(r.sea.u.uSea,f(look.sea));gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
   view(r.land,G,m);land();
   view(r.line,G,m);gl.uniform1f(r.line.u.uLift,.0006);gl.bindVertexArray(r.gLand.v);gl.drawArrays(gl.LINES,nT+nW,nL);
   if(pins.length){
