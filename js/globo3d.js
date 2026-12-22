@@ -1,4 +1,4 @@
-// Globo in WebGL2: Paesi in rilievo, mare a tinta piatta, icone animate e un satellite in orbita.
+// Globo in WebGL2: Paesi in rilievo, mare a tinta piatta, icone e un satellite in orbita.
 // Le coordinate "vista" hanno x a destra, y in alto, z verso chi guarda; il raggio della Terra è 1.
 window.Globo3D=(()=>{
 const RAD=Math.PI/180;
@@ -62,11 +62,11 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;
  vec3 c=b*(.88+.14*max(dot(N,L),0.));
  o=vec4(mix(c,vec3(.05),smoothstep(.62,.72,r)),1.);}`;
 
-// icone animate dei Paesi: un punto per icona, con la figura presa da un atlante disegnato a mano
-const MARK_VS=`layout(location=0) in vec4 aP;layout(location=1) in vec3 aQ;${VIEW}uniform float uDpr;flat out vec3 vQ;
+// icone dei Paesi: un punto per icona, con la figura presa da un atlante disegnato a mano
+const MARK_VS=`layout(location=0) in vec4 aP;layout(location=1) in float aQ;${VIEW}uniform float uDpr;flat out float vQ;
 void main(){vec3 v=tip(turn(globe(aP.xy)*aP.z)-vec3(0.,0.,uCam.x));gl_Position=clip(v);vQ=aQ;gl_PointSize=max(aP.w*uDpr,1.);}`;
-const MARK_FS=`flat in vec3 vQ;uniform sampler2D uAt;out vec4 o;
-void main(){vec2 p=gl_PointCoord-.5;float c=cos(vQ.z),s=sin(vQ.z);p=mat2(c,-s,s,c)*p;p.x/=vQ.y;if(max(abs(p.x),abs(p.y))>.499)discard;o=texture(uAt,vec2((vQ.x+p.x+.5)/6.,p.y+.5));if(o.a<.02)discard;}`;
+const MARK_FS=`flat in float vQ;uniform sampler2D uAt;out vec4 o;
+void main(){vec2 p=gl_PointCoord-.5;o=texture(uAt,vec2((vQ+p.x+.5)/6.,p.y+.5));if(o.a<.02)discard;}`;
 const SOLID_VS=`layout(location=0) in vec3 aV;layout(location=1) in vec3 aC;${VIEW}out vec3 vC;void main(){vC=aC;gl_Position=clip(aV);}`;
 const SOLID_FS='in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}';
 let sheet=null;
@@ -141,7 +141,7 @@ function make(cv,shapes,colors){
   r.land=GLK.program(gl,LAND_VS,LAND_FS);r.pick=GLK.program(gl,LAND_VS,PICK_FS);r.line=GLK.program(gl,LAND_VS,LINE_FS);
   r.sea=GLK.program(gl,SEA_VS,SEA_FS);r.back=GLK.program(gl,GLK.QUAD,BACK_FS);r.pin=GLK.program(gl,PIN_VS,PIN_FS);r.mark=GLK.program(gl,MARK_VS,MARK_FS);r.solid=GLK.program(gl,SOLID_VS,SOLID_FS);
   const vao=(arr,attrs,stride,use)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);if(arr)gl.bufferData(gl.ARRAY_BUFFER,arr,use||gl.STATIC_DRAW);attrs.forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4)});return {v,b}};
-  r.gLand=vao(geo,[[2,0],[2,2],[2,4]],6);r.gSea=vao(sea,[[2,0]],2);r.gPin=vao(null,[[4,0]],4);r.gMark=vao(null,[[4,0],[3,4]],7);r.gSolid=vao(null,[[3,0],[3,3]],6);r.gNone=gl.createVertexArray();
+  r.gLand=vao(geo,[[2,0],[2,2],[2,4]],6);r.gSea=vao(sea,[[2,0]],2);r.gPin=vao(null,[[4,0]],4);r.gMark=vao(null,[[4,0],[1,4]],5);r.gSolid=vao(null,[[3,0],[3,3]],6);r.gNone=gl.createVertexArray();
   r.at=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.at);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas(colors));gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
   gl.bindVertexArray(null);
   r.tab=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.tab);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST));
@@ -228,7 +228,7 @@ function make(cv,shapes,colors){
   if(marks.length){
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,r.at);view(r.mark,G,m);gl.uniform1i(r.mark.u.uAt,2);gl.uniform1f(r.mark.u.uDpr,cv.height/G.h);
-   gl.bindVertexArray(r.gMark.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gMark.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(marks.flatMap(k=>[k.ll[0]*RAD,k.ll[1]*RAD,k.h,k.size,k.icon,k.flat,k.rot])),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,marks.length);
+   gl.bindVertexArray(r.gMark.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gMark.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(marks.flatMap(k=>[k.ll[0]*RAD,k.ll[1]*RAD,k.h,k.size,k.icon])),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,marks.length);
    gl.depthMask(true);gl.disable(gl.BLEND);
   }
   gl.bindVertexArray(null);

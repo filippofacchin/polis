@@ -1313,23 +1313,17 @@ function aim(){proj.scale(radius()*G.k).translate([G.cx,G.cy]).rotate([G.lam,G.p
 const GREY=[190,190,202],WHITE=[255,255,255];
 function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREY,h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
 
-/* icone animate: una per Paese, con il tema della sua notizia; se sono troppo vicine ne resta una sola */
-const shown=new Map(),ICON=32;
+/* icone: una per Paese, ferma, con il tema della sua notizia; se sono troppo vicine ne resta una sola */
+const ICON=25;let shown=new Set();
 const seenAt=(ll,h)=>{if(R3)return R3.seen(G,ll,h);return facing(ll)?proj(ll):null};
-function icons(t,dt){
- const max=G.k>2?18:13,spots=[],free=shapes.filter(f=>lit(f)&&!(f.id==='IT'&&G.k>=2)).map(f=>({f,n:(shown.has(f.id)?4:0)+(f.id==='IT'?9:0)+fit(news[f.id].items).length+Math.min(1,f.span)})).sort((a,b)=>b.n-a.n);
- const keep=new Set();
- for(const {f} of free){if(spots.length>=max)break;const p=seenAt(f.mid,1.1);if(!p||p[0]<10||p[0]>G.w-10||p[1]<0||p[1]>G.h||spots.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<46))continue;spots.push(p);keep.add(f.id)}
- keep.forEach(id=>shown.has(id)||shown.set(id,calm.matches?1:0));
- const out=[];
- shown.forEach((s,id)=>{
-  s=calm.matches?+keep.has(id):Math.max(0,Math.min(1,s+(keep.has(id)?1:-1.6)*dt/320));if(!s&&!keep.has(id)){shown.delete(id);return}shown.set(id,s);
-  const f=shape(id),it=fit(news[id].items)[0];if(!it)return;const k=KINDS.indexOf(it[2]),u=t+f.tone;
-  const m={id,ll:f.mid,h:1.1,size:ICON*(1-Math.pow(1-s,3)),icon:k,flat:1,rot:0};
-  if(t){if(k===0)m.rot=.13*Math.sin(u*2.2);if(k===1)m.flat=Math.max(.12,Math.abs(Math.cos(Math.PI*2*ease(Math.min(1,u*.3%1/.35)))));if(k===2)m.rot=.32*Math.sin(u*1.4);if(k===3)m.rot=.2*Math.sin(u*1.8);if(k===4){m.h=1.08+.07*Math.abs(Math.sin(u*2.6));m.rot=u*1.6%6.283}if(k===5){m.rot=.25*Math.sin(u*1.2);m.size*=1+.1*Math.sin(u*3)}}
-  if(k>=0)out.push(m);
- });
- return G.marks=out;
+function icons(){
+ const max=G.k>2?18:13,spots=[],out=[],free=shapes.filter(f=>lit(f)&&!(f.id==='IT'&&G.k>=2)).map(f=>({f,n:(shown.has(f.id)?4:0)+(f.id==='IT'?9:0)+fit(news[f.id].items).length+Math.min(1,f.span)})).sort((a,b)=>b.n-a.n);
+ for(const {f} of free){
+  if(out.length>=max)break;const icon=KINDS.indexOf(fit(news[f.id].items)[0][2]),p=seenAt(f.mid,1.1);
+  if(icon<0||!p||p[0]<10||p[0]>G.w-10||p[1]<0||p[1]>G.h||spots.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<46))continue;
+  spots.push(p);out.push({id:f.id,ll:f.mid,h:1.1,size:ICON,icon});
+ }
+ shown=new Set(out.map(m=>m.id));return G.marks=out;
 }
 /* il satellite: il disegno è nel globo 3D, qui c'è il pulsante che lo segue */
 function satellite(t){
@@ -1341,7 +1335,7 @@ function satellite(t){
 $('sat').classList.toggle('flat',!R3);
 function draw(t){
  $('v-map').classList.toggle('deep',G.k>1.12);if(!R3)aim();satellite(t);
- if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,look,state,pins,t,G.dt,icons(t,G.dt))}
+ if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,look,state,pins,t,G.dt,icons())}
  cx.setTransform(G.d,0,0,G.d,0,0);
  cx.fillStyle=hex(look.bg);cx.fillRect(0,0,G.w,G.h);
 
@@ -1355,7 +1349,7 @@ function draw(t){
  if(s){cx.beginPath();path(s);cx.strokeStyle=lit(s)?landOf(s):'#8a8a99';cx.lineWidth=5;cx.stroke();cx.fillStyle='#fff';cx.fill()}
  if(G.k>=2)pins().forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.i===G.pin?10:7,0,7);cx.fillStyle=p.i===G.pin?PAL.rosa:'#0d0d12';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()});
  const at=Globo3D.atlas(KINDS.map(colorOf));
- icons(t,G.dt).forEach(m=>{const p=proj(m.ll);if(!p||m.size<1)return;cx.save();cx.translate(p[0],p[1]-(m.h-1.08)*radius());cx.rotate(m.rot);cx.scale(m.flat,1);cx.drawImage(at,m.icon*128,0,128,128,-m.size/2,-m.size/2,m.size,m.size);cx.restore()});
+ icons().forEach(m=>{const p=proj(m.ll);if(!p)return;cx.save();cx.translate(p[0],p[1]);cx.drawImage(at,m.icon*128,0,128,128,-m.size/2,-m.size/2,m.size,m.size);cx.restore()});
 }
 const facing=c=>Geo.geoDistance(c,[-G.lam,-G.phi])<1.5;
 function pins(){return cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],ok:fit(c.items).length})).filter(p=>p.ok&&facing(p.ll)).map(p=>{const [x,y]=proj(p.ll);return {...p,x,y}})}
@@ -1438,7 +1432,7 @@ cv.addEventListener('keydown',e=>{
 $('zin').onclick=()=>zoomTo(G.k*1.5);$('zout').onclick=()=>zoomTo(G.k/1.5);
 document.addEventListener('visibilitychange',wake);
 function tap([x,y]){
- const m=(G.marks||[]).map(m=>{const p=seenAt(m.ll,m.h);return [p?Math.hypot(p[0]-x,p[1]-y):99,m.id]}).sort((a,b)=>a[0]-b[0])[0];if(m&&m[0]<ICON*.62)return showCountry(m[1]);
+ const m=(G.marks||[]).map(m=>{const p=seenAt(m.ll,m.h);return [p?Math.hypot(p[0]-x,p[1]-y):99,m.id]}).sort((a,b)=>a[0]-b[0])[0];if(m&&m[0]<20)return showCountry(m[1]);
  if(R3){
   if(G.k>=2){const p=cities.map((c,i)=>{const q=fit(c.items).length&&R3.seen(G,[c.c[1],c.c[0]],1.07);return q?[Math.hypot(q[0]-x,q[1]-y),i]:[99,i]}).sort((a,b)=>a[0]-b[0])[0];if(p[0]<20)return showCity(p[1])}
   const r=R3.pick(G,x,y);return r&&r.id!=null?showCountry(shapes[r.id].id):closePop();
