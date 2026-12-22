@@ -51,9 +51,9 @@ void main(){
  vec3 N=normalize(vN),L=uL[2],V=normalize(vec3(0.,0.,uCam.y)-vV),H=normalize(L+V);
  float nl=dot(N,L),d=max(nl,0.),s=mix(1.,shadow(vS,.0022),smoothstep(-.02,.12,nl));
  float f=pow(1.-max(dot(N,V),0.),3.);
- vec3 c=vCol*mix(vec3(.50,.44,.60),vec3(1.10,1.08,1.04),smoothstep(0.,.85,d)*s);
- if(vWall>.5){c=vCol*mix(vec3(.30,.24,.40),vec3(.74,.70,.72),d*s);c+=vCol*.35*smoothstep(.86,1.,vT);}
- else c+=(pow(max(dot(N,H),0.),70.)*.42*s+f*.28)*mix(vec3(.35),vec3(1.),vLit);
+ vec3 c=vCol*mix(.90,1.04,smoothstep(0.,.7,d))*mix(.90,1.,s);
+ if(vWall>.5){c=vCol*mix(.62,.80,d);c+=vCol*.35*smoothstep(.86,1.,vT);}
+ else c+=(pow(max(dot(N,H),0.),70.)*.16+f*.16)*mix(vec3(.35),vec3(1.),vLit);
  c=mix(c,uBg,f*.18);
  o=vec4(c,1.);
 }`;
@@ -65,7 +65,7 @@ out vec3 vV,vN,vS;out vec2 vLL;
 void main(){vec3 g=globe(aLL),v=tip(turn(g)-vec3(0.,0.,uCam.x));vN=tip(turn(g));vV=v;vLL=aLL;vS=vec3(dot(v,uL[0])/uE,dot(v,uL[1])/uE,dot(v,uL[2])/3.);gl_Position=clip(v);}`;
 const SEA_FS=`
 in vec3 vV,vN,vS;in vec2 vLL;out vec4 o;
-${LIGHT}${SHADE}uniform vec4 uCam;uniform float uT,uFlat;
+${LIGHT}${SHADE}uniform vec4 uCam;uniform vec3 uSea;uniform float uT,uFlat;
 float n2(vec2 p){return sin(p.x*1.7+sin(p.y*1.3+uT*.5))*sin(p.y*1.9-sin(p.x*1.1-uT*.4));}
 void main(){
  if(uFlat>.5){o=vec4(0.,0.,0.,1.);return;}
@@ -73,10 +73,9 @@ void main(){
  vec2 w=vLL*vec2(26.,30.);
  vec3 M=normalize(N+.008*vec3(n2(w)+.5*n2(w*2.3),n2(w.yx+4.)+.5*n2(w.yx*2.1),0.)*cos(vLL.y));
  float d=max(dot(N,L),0.),s=mix(1.,shadow(vS,.003),smoothstep(0.,.1,dot(N,L))),f=pow(1.-max(dot(N,V),0.),2.6);
- vec3 c=mix(vec3(.030,.024,.070),vec3(.105,.095,.200),d);
- c*=mix(.38,1.,s);
+ vec3 c=uSea*mix(.94,1.14,d)*mix(.88,1.,s);
  float h=max(dot(M,normalize(L+V)),0.);
- c+=s*(pow(h,150.)*.8+pow(h,22.)*.17)*vec3(.92,.95,1.);
+ c+=(pow(h,150.)*.45+pow(h,22.)*.12)*vec3(.92,.95,1.);
  vec2 g=vLL*${(18/Math.PI).toFixed(6)},a=abs(fract(g-.5)-.5)/fwidth(g);
  c+=.085*(1.-min(min(a.x+step(1.45,abs(vLL.y))*9.,a.y),1.));
  c=mix(c,uBg*1.05,pow(f,1.7)*.5);
@@ -94,14 +93,14 @@ void main(){
  for(int i=0;i<8;i++){
   vec2 q=p-uPar*float(i+1);
   float d=edge(i,q),s=edge(i,q+l*16.);
-  c*=1.-.34*smoothstep(-30.,8.,s)*step(d,0.);
+  c*=1.-.15*smoothstep(-30.,8.,s)*step(d,0.);
   vec3 k=uRing[i%4];k*=1.+.05*dot(normalize(q+1e-3),l);
   k+=smoothstep(4.5,0.,d)*.22*dot(normalize(q+1e-3),l);
   c=mix(c,k,smoothstep(-.6,.6,d));
  }
  // ombra del globo sulla carta e alone d'aria
  float g=length(p-uHalo.xy+l*uHalo.z*.13)-uHalo.z;
- c*=1.-.5*smoothstep(uHalo.z*.30,-uHalo.z*.06,g);
+ c*=1.-.12*smoothstep(uHalo.z*.22,-uHalo.z*.06,g);
  float a=length(p-uHalo.xy)-uHalo.z;
  c=mix(c,vec3(1.),.55*exp(-max(a,0.)/(uHalo.z*.045)));
  o=vec4(c,1.);
@@ -231,7 +230,7 @@ function make(cv,shapes){
   gl.uniform1f(u.uBig,Math.hypot(G.w,G.h)*.86);gl.uniform1f(u.uR,G.r);gl.uniform2f(u.uPar,Math.sin(t*.5)*1.1+(G.vx||0)*2.4,Math.cos(t*.4)*.9+(G.vy||0)*2.4);gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
   gl.bindVertexArray(r.gNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
   // mare, terre, confini
-  view(r.sea,G,m);gl.uniform1f(r.sea.u.uT,t);gl.uniform1f(r.sea.u.uFlat,0);gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
+  view(r.sea,G,m);gl.uniform1f(r.sea.u.uT,t);gl.uniform1f(r.sea.u.uFlat,0);gl.uniform3fv(r.sea.u.uSea,f(look.sea));gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
   view(r.land,G,m);land();
   view(r.line,G,m);gl.uniform1f(r.line.u.uLift,.0006);gl.bindVertexArray(r.gLand.v);gl.drawArrays(gl.LINES,nT+nW,nL);
   if(pins.length){

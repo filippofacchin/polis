@@ -1270,19 +1270,20 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('cats').innerHTML=cats.map(c=>`<button class="pill sm" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
 $('places').innerHTML=[...Object.values(news).map(n=>n.n),...cities.map(c=>c.n)].map(n=>`<option value="${n}">`).join('');
 const fit=items=>items.filter(x=>cat==='Tutti'||x[2]===cat);
-// ogni categoria ha il suo mondo di colori: bg = sfondo, r = anelli dietro al globo
+// ogni categoria ha la sua palette: bg sfondo, r anelli, land Paesi con notizie, sea mare
 const LOOK={
- Tutti:{bg:'#ffd21f',r:['#ff6fb5','#ff7a2f','#b18cff','#ffd21f']},
- Politica:{bg:'#ff6fb5',r:['#ffd21f','#ff7a2f','#b18cff','#ff6fb5']},
- Economia:{bg:'#b9f23a',r:['#2fd69b','#ffd21f','#4fc3ff','#b9f23a']},
- Ambiente:{bg:'#2fd69b',r:['#b9f23a','#4fc3ff','#ffd21f','#2fd69b']},
- Diritti:{bg:'#b18cff',r:['#ff6fb5','#4fc3ff','#ffd21f','#b18cff']},
- Sport:{bg:'#ff7a2f',r:['#ffd21f','#ff6fb5','#b9f23a','#ff7a2f']},
- Cultura:{bg:'#4fc3ff',r:['#b18cff','#ff6fb5','#ffd21f','#4fc3ff']}
+ Tutti:{bg:'#ffd21f',r:['#ff6fb5','#ff7a2f','#b18cff','#ffd21f'],land:['#ffd21f','#ff6fb5','#b9f23a','#4fc3ff','#ff7a2f','#b18cff'],sea:'#1b1838'},
+ Politica:{bg:'#ff6fb5',r:['#ffa3d1','#ff4fa3','#ffc2e0','#ff6fb5'],land:['#ff4fa3','#ffb3d9','#ff86c3','#e83a94','#ffd6ea'],sea:'#3d0d2c'},
+ Economia:{bg:'#b9f23a',r:['#d8ff7a','#96d916','#e6ffa6','#b9f23a'],land:['#b9f23a','#8fd40f','#e2ff96','#d0fa62','#74b80a'],sea:'#1e3006'},
+ Ambiente:{bg:'#2fd69b',r:['#7cefc4','#14b880','#aef7dc','#2fd69b'],land:['#2fd69b','#9df5d5','#12b57c','#63e6b6','#c9fbe9'],sea:'#05352b'},
+ Diritti:{bg:'#b18cff',r:['#cdb5ff','#9b72ff','#e0d2ff','#b18cff'],land:['#b18cff','#dccbff','#8f5fff','#c6abff','#7a48f0'],sea:'#24104d'},
+ Sport:{bg:'#ff7a2f',r:['#ffa366','#ff5f26','#ffc49c','#ff7a2f'],land:['#ff7a2f','#ffc08f','#ff5412','#ff9b5c','#ffdcc2'],sea:'#431804'},
+ Cultura:{bg:'#4fc3ff',r:['#8cd9ff','#25aef5','#bfeaff','#4fc3ff'],land:['#4fc3ff','#b5e6ff','#1a9fe8','#7fd4ff','#d9f3ff'],sea:'#092c4f'}
 };
 const LAND=['#ffd21f','#ff6fb5','#b9f23a','#4fc3ff','#ff7a2f','#b18cff'];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
-const lookOf=c=>({bg:rgb(LOOK[c].bg),r:LOOK[c].r.map(rgb)});
+const lookOf=c=>({bg:rgb(LOOK[c].bg),r:LOOK[c].r.map(rgb),sea:rgb(LOOK[c].sea)});
+const landOf=f=>LOOK[cat].land[f.tone%LOOK[cat].land.length];
 let look=lookOf(cat),lookFrom=null,lookT=0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
@@ -1300,7 +1301,7 @@ function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remov
 const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16};
 const KMIN=.8,KMAX=9;
 const shapes=typeof Geo!=='undefined'&&window.WORLD?Geo.feature(WORLD,WORLD.objects.countries).features:[];
-shapes.forEach((f,i)=>{f.color=LAND[(i*5+f.id.charCodeAt(1))%LAND.length];f.rgb=rgb(f.color);f.mid=Geo.geoCentroid(f);
+shapes.forEach((f,i)=>{f.tone=(i*5+f.id.charCodeAt(1))%LAND.length;f.mid=Geo.geoCentroid(f);
  // il centro si calcola sulla parte più grande: per la Francia l'Europa, non la Guyana
  if(f.geometry.type==='MultiPolygon'){const big=f.geometry.coordinates.map(c=>({type:'Polygon',coordinates:c})).sort((a,b)=>span(b)-span(a))[0];f.mid=Geo.geoCentroid(big);f.span=span(big)}else f.span=span(f.geometry)});
 function span(g){const c=Geo.geoCentroid(g);return Math.max(...g.coordinates[0].map(p=>Geo.geoDistance(c,p)))}
@@ -1334,21 +1335,21 @@ function drawRings(t){
  }
 }
 // i Paesi con più notizie sono più alti; quello scelto si alza e diventa bianco
-const GREY=[92,90,108],WHITE=[255,255,255];
-function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel;return {lit:on,c:sel?WHITE:on?f.rgb:GREY,h:sel?.075:on?.026+.014*Math.min(3,fit(news[f.id].items).length-1):.007}}
+const GREY=[150,150,166],WHITE=[255,255,255];
+function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREY.map((v,k)=>v*.42+look.sea[k]*.58+14),h:sel?.075:on?.026+.014*Math.min(3,fit(news[f.id].items).length-1):.007}}
 function draw(t){
  $('v-map').classList.toggle('deep',G.k>1.12);
  if(R3){const pins=G.k>=2?cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],sel:i===G.pin,base:state(shapes.findIndex(f=>f.id==='IT')).h})).filter(p=>fit(cities[p.i].items).length):[];return R3.draw(G,look,state,pins,t,G.dt)}
  cx.setTransform(G.d,0,0,G.d,0,0);
  cx.fillStyle=hex(look.bg);cx.fillRect(0,0,G.w,G.h);
  drawRings(t);aim();
- cx.beginPath();path({type:'Sphere'});cx.fillStyle='#0d0d12';cx.fill();
+ cx.beginPath();path({type:'Sphere'});cx.fillStyle=hex(look.sea);cx.fill();
  cx.beginPath();path(grid);cx.strokeStyle='#ffffff17';cx.lineWidth=1;cx.stroke();
  cx.lineJoin='round';
- cx.beginPath();shapes.forEach(f=>{if(!lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle='#44444f';cx.fill();cx.strokeStyle='#0d0d12';cx.lineWidth=.7;cx.stroke();
- LAND.forEach(c=>{cx.beginPath();shapes.forEach(f=>{if(f.color===c&&lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle=c;cx.fill();cx.stroke()});
+ cx.beginPath();shapes.forEach(f=>{if(!lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle=hex(GREY.map((v,k)=>v*.42+look.sea[k]*.58+14));cx.fill();cx.strokeStyle='#0d0d12';cx.lineWidth=.7;cx.stroke();
+ LOOK[cat].land.forEach(c=>{cx.beginPath();shapes.forEach(f=>{if(landOf(f)===c&&lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle=c;cx.fill();cx.stroke()});
  const s=G.sel&&shape(G.sel);
- if(s){cx.beginPath();path(s);cx.strokeStyle='#0d0d12';cx.lineWidth=7;cx.stroke();cx.strokeStyle=lit(s)?s.color:'#8a8a99';cx.lineWidth=3.5;cx.stroke();cx.fillStyle='#fff';cx.fill()}
+ if(s){cx.beginPath();path(s);cx.strokeStyle='#0d0d12';cx.lineWidth=7;cx.stroke();cx.strokeStyle=lit(s)?landOf(s):'#8a8a99';cx.lineWidth=3.5;cx.stroke();cx.fillStyle='#fff';cx.fill()}
  if(G.k>=2)pins().forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.i===G.pin?10:7,0,7);cx.fillStyle=p.i===G.pin?'#ff6fb5':'#0d0d12';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()});
 }
 const facing=c=>Geo.geoDistance(c,[-G.lam,-G.phi])<1.5;
@@ -1357,7 +1358,7 @@ function pins(){return cities.map((c,i)=>({i,ll:[c.c[1],c.c[0]],ok:fit(c.items).
 function frame(now){
  G.raf=0;if(tab!=='map'||document.hidden)return;
  const dt=Math.min(50,now-G.last||16);G.last=now;let busy=false;
- if(lookFrom){lookT=Math.min(1,lookT+dt/420);const a=lookFrom,b=lookOf(cat),m=(x,y)=>x.map((v,i)=>v+(y[i]-v)*lookT);look={bg:m(a.bg,b.bg),r:a.r.map((c,i)=>m(c,b.r[i]))};if(lookT===1)lookFrom=null;busy=true}
+ if(lookFrom){lookT=Math.min(1,lookT+dt/420);const a=lookFrom,b=lookOf(cat),m=(x,y)=>x.map((v,i)=>v+(y[i]-v)*lookT);look={bg:m(a.bg,b.bg),sea:m(a.sea,b.sea),r:a.r.map((c,i)=>m(c,b.r[i]))};if(lookT===1)lookFrom=null;busy=true}
  if(G.fly){
   const f=G.fly;f.t=Math.min(1,f.t+dt/f.ms);const e=ease(f.t),p=f.path(e);
   G.lam=-p[0];G.phi=-p[1];G.k=Math.exp(Math.log(f.k0)+(Math.log(f.k1)-Math.log(f.k0))*e)*(1-f.dip*Math.sin(Math.PI*e));
@@ -1396,7 +1397,7 @@ function showCountry(code){
  const c=news[code],f=shape(code);G.sel=code;G.pin=-1;
  if(f)flyTo(f.mid,Math.max(1,Math.min(5,.62/f.span)));
  if(!c)return openPop(f?f.properties.n:code,'',[],'Per questo Paese non abbiamo ancora caricato notizie.','#fff');
- openPop(c.n,'',c.items,'',f&&f.color);
+ openPop(c.n,'',c.items,'',f&&(cat==='Tutti'?landOf(f):LOOK[cat].bg));
 }
 function showCity(i){const c=cities[i];G.sel=null;G.pin=i;flyTo([c.c[1],c.c[0]],6);openPop(c.n,'Italia',c.items,'','#ff6fb5')}
 
