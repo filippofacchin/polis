@@ -109,7 +109,7 @@ a{color:inherit;font-weight:700}
 .page .src{font-size:13px;margin-top:12px;opacity:.86}
 .listen{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-weight:700;min-height:54px;padding:0 20px;margin-top:18px;border-radius:99px;background:var(--c);color:var(--k)}
 .tip{font-size:15px;font-weight:700;margin-top:14px!important}
-.shead{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:8px 10px 0 18px;pointer-events:none;color:var(--k)}
+.shead{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;pointer-events:none;color:var(--k)}
 .shead.dark{color:#fff}
 .segs{flex:1;display:flex;gap:5px}
 .segs i{position:relative;flex:1;height:6px;border-radius:9px;overflow:hidden}
@@ -150,6 +150,17 @@ a{color:inherit;font-weight:700}
 .party{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8}
 .party i{position:absolute;width:13px;height:13px;opacity:0;animation:toss 1.2s cubic-bezier(.12,.8,.35,1)}
 @keyframes toss{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 170px)) rotate(var(--r))}}
+/* quanto ne sapevi */
+.know{margin-top:14px;background:#2b2b35;border-radius:28px;padding:16px 20px}
+.know label{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.know input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;touch-action:none;cursor:grab}
+.know input::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:#5a5a68}
+.know input::-moz-range-track{height:12px;border-radius:99px;background:#5a5a68}
+.know input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border:0;border-radius:50%;background:var(--c)}
+.know input::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:var(--c)}
+.know input:focus-visible{outline-color:#fff}
+.know div{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.know p{margin-top:8px;font-weight:700;color:var(--c)}
 /* gratta e scopri */
 .scratch{position:relative;border-radius:26px;overflow:hidden;background:var(--k);color:#fff;min-height:170px;display:grid;align-items:center;padding:22px 20px}
 .scratch p{font-size:20px;font-weight:700;letter-spacing:-.02em}
@@ -292,7 +303,7 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
     <p>Prototipo dell'app. Provalo qui accanto con il mouse, la rotella o le frecce della tastiera.</p>
     <ul>
       <li><span class="num">1</span><div><b>Feed di notizie</b>Una notizia per ogni post: politica, ma anche moda, sport, trend, personaggi famosi e cinema.</div></li>
-      <li><span class="num">2</span><div><b>La notizia spiegata</b>Quattro pagine brevi, e ogni notizia ha la sua attività: quiz, carta da girare, passaggi o curiosità da grattare.</div></li>
+      <li><span class="num">2</span><div><b>La notizia spiegata</b>Quattro pagine brevi, con due o tre attività per notizia: quiz, carte da girare, parole da indovinare e curiosità da grattare.</div></li>
       <li><span class="num">3</span><div><b>Il globo delle notizie</b>Giralo e tocca un Paese colorato. Il satellite porta le notizie dallo spazio.</div></li>
     </ul>
     <p class="note">Spieghiamo come funzionano le cose, senza prendere parte. Notizie vere aggiornate al 22 dicembre 2026, con la fonte di ognuna.</p>
@@ -1197,7 +1208,7 @@ $('feed').addEventListener('click',e=>{
  if(performance.now()-ate<350)return;
  const b=e.target.closest('button'),post=e.target.closest('.post');if(!post)return;
  if(!b){ // tocco su una zona libera: a sinistra si torna indietro, a destra si va avanti
-  if(e.target.closest('a,canvas[data-scratch]'))return;const r=post.getBoundingClientRect(),st=post._st,at=st?Math.round(st.pos):0;
+  if(e.target.closest('a,canvas[data-scratch],.know'))return;const r=post.getBoundingClientRect(),st=post._st,at=st?Math.round(st.pos):0;
   if(!at){goPage(post,1);return}
   const to=at+((e.clientX-r.left)/r.width<.35?-1:1);if(to<=PAGES)goPage(post,to);return;
  }
@@ -1212,12 +1223,14 @@ $('feed').addEventListener('click',e=>{
  else if(d.save){saved[d.save]=!saved[d.save];b.setAttribute('aria-pressed',saved[d.save]);store('polis-save',saved)}
  else if(d.word)openWord(d.word);
  else if(d.q!=null){quiz[d.q]=+d.a;store('polis-quiz',quiz);markQuiz(+d.q,+d.a);const pg=b.closest('.page');pg.scrollTo({top:pg.scrollHeight,behavior:quiet.matches?'auto':'smooth'});if(+d.a===posts[+d.q].q[2])party(b)}
+ else if(d.guess!=null){const p=posts[+d.guess],w=p.w[0],ok=b.textContent===w,pg=b.closest('.page'),fb=pg.querySelector('.fb');[...b.parentNode.children].forEach(x=>x.className=x.textContent===w?'ok':x===b?'no':'');fb.innerHTML=`<b>${ok?'Giusto!':`Era “${w}”.`}</b><br><br><b>Lo sapevi?</b> ${p.fact}`;fb.classList.add('on');pg.scrollTo({top:pg.scrollHeight,behavior:quiet.matches?'auto':'smooth'});if(ok)party(b)}
  else if(d.say!=null)say(+d.say,b);
 });
+$('feed').addEventListener('input',e=>{const i=e.target.dataset.know;if(i==null)return;known[i]=+e.target.value;store('polis-sapevo',known);e.target.parentNode.querySelector('p').textContent=KNOW[known[i]]});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeSheet();closePop()}
  if(e.target.closest&&e.target.closest('[data-scratch]')&&e.key.startsWith('Arrow')===false)return;
- if(tab!=='feed'||$('sheet').classList.contains('on')||/INPUT|BUTTON/.test(e.target.tagName)&&e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.target.tagName==='INPUT')return;
+ if(tab!=='feed'||$('sheet').classList.contains('on')||e.target.tagName==='INPUT')return;
  const ps=$('feed').children,i=F.idx;if(!ps[i])return;
  if(e.key==='ArrowDown'){e.preventDefault();slideTo(i+1)}
  if(e.key==='ArrowUp'){e.preventDefault();slideTo(i-1)}
@@ -1251,12 +1264,12 @@ const fit=items=>items.filter(x=>cat==='Tutti'||x[2]===cat);
 // ogni categoria ha la sua palette: bg sfondo, disc sagoma ondulata dietro al globo, sea mare a tinta piatta, land Paesi con notizie
 const LOOK={
  Tutti:{bg:'#ffd21f',disc:'#ff7a2f',sea:'#3a22b8',land:['#ffd21f','#ff6fb5','#b9f23a','#4fc3ff','#ff7a2f','#b18cff']},
- Politica:{bg:'#ff6fb5',disc:'#ffc2e0',sea:'#8f0f58',land:['#ff4fa3','#ffb3d9','#ff86c3','#ff6fb5','#ffd6ea']},
- Economia:{bg:'#b9f23a',disc:'#e6ffa6',sea:'#2f6b00',land:['#b9f23a','#a2e61f','#e2ff96','#d0fa62','#8fd40f']},
- Ambiente:{bg:'#2fd69b',disc:'#aef7dc',sea:'#00674f',land:['#2fd69b','#9df5d5','#1fc98c','#63e6b6','#c9fbe9']},
- Diritti:{bg:'#b18cff',disc:'#e0d2ff',sea:'#4a1fb0',land:['#b18cff','#dccbff','#a57bff','#c6abff','#9b72ff']},
- Sport:{bg:'#ff7a2f',disc:'#ffc49c',sea:'#9c2c00',land:['#ff7a2f','#ffc08f','#ff8a45','#ff9b5c','#ffdcc2']},
- Cultura:{bg:'#4fc3ff',disc:'#bfeaff',sea:'#0a4fa0',land:['#4fc3ff','#b5e6ff','#38b5f5','#7fd4ff','#d9f3ff']}
+ Politica:{bg:'#ff6fb5',disc:'#ffc2e0',sea:'#8f0f58',land:['#ff6fb5','#ffd6ea','#f0348e','#ffa3d1','#ff8f7d']},
+ Economia:{bg:'#b9f23a',disc:'#e6ffa6',sea:'#2f6b00',land:['#b9f23a','#ecffba','#7fc90a','#d6f75f','#ffe23d']},
+ Ambiente:{bg:'#2fd69b',disc:'#aef7dc',sea:'#00674f',land:['#2fd69b','#d0fbec','#0fb47c','#85ecca','#a6ee6b']},
+ Diritti:{bg:'#b18cff',disc:'#e0d2ff',sea:'#4a1fb0',land:['#b18cff','#e6dbff','#8b5cff','#cbb3ff','#f0a0ff']},
+ Sport:{bg:'#ff7a2f',disc:'#ffc49c',sea:'#9c2c00',land:['#ff7a2f','#ffdfc7','#f2540f','#ffab73','#ffc93d']},
+ Cultura:{bg:'#4fc3ff',disc:'#bfeaff',sea:'#0a4fa0',land:['#4fc3ff','#dbf4ff','#1c9ff0','#93dbff','#5fe6e0']}
 };
 // notizie dallo spazio: si aprono toccando il satellite
 const space=[
@@ -1267,7 +1280,7 @@ const space=[
 ];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const lookOf=c=>({bg:rgb(LOOK[c].bg),disc:rgb(LOOK[c].disc),sea:rgb(LOOK[c].sea)});
-const landOf=f=>LOOK[cat].land[f.tone%LOOK[cat].land.length];
+const landOf=f=>LOOK[cat].land[cat==='Tutti'?f.hue:f.tone];
 let look=lookOf(cat),lookFrom=null,lookT=0;
 
 const colorOf=c=>c==='Spazio'?PAL.cielo:(LOOK[c]||LOOK.Tutti).bg;
@@ -1285,9 +1298,22 @@ function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remov
 const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16};
 const KMIN=.8,KMAX=9;
 const shapes=typeof Geo!=='undefined'&&window.WORLD?Geo.feature(WORLD,WORLD.objects.countries).features:[];
-shapes.forEach((f,i)=>{f.tone=(i*5+f.id.charCodeAt(1))%6;f.mid=Geo.geoCentroid(f);
+shapes.forEach((f,i)=>{f.mid=Geo.geoCentroid(f);
  // il centro si calcola sulla parte più grande: per la Francia l'Europa, non la Guyana
  if(f.geometry.type==='MultiPolygon'){const big=f.geometry.coordinates.map(c=>({type:'Polygon',coordinates:c})).sort((a,b)=>span(b)-span(a))[0];f.mid=Geo.geoCentroid(big);f.span=span(big)}else f.span=span(f.geometry)});
+// due Paesi confinanti non hanno mai lo stesso colore: così si distinguono senza bordi
+function paint(key,n){
+ const by={},near=shapes.map(()=>new Set()),used=Array(n).fill(0);
+ const walk=(a,i)=>{if(Array.isArray(a))a.forEach(x=>walk(x,i));else{const k=a<0?~a:a;(by[k]=by[k]||new Set()).add(i)}};
+ WORLD.objects.countries.geometries.forEach((g,i)=>walk(g.arcs,i));
+ Object.values(by).forEach(s=>s.forEach(a=>s.forEach(b=>a!==b&&near[a].add(b))));
+ const taken=i=>new Set([...near[i]].map(j=>shapes[j][key]).filter(v=>v!=null)),left=new Set(shapes.keys());
+ while(left.size){ // prima chi ha meno colori liberi, poi il colore meno usato
+  const i=[...left].map(i=>[taken(i).size,near[i].size,i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0][2],no=taken(i);
+  const c=used.map((u,c)=>[no.has(c)?1e3+u:u,c]).sort((a,b)=>a[0]-b[0])[0][1];shapes[i][key]=c;used[c]++;left.delete(i);
+ }
+}
+if(shapes.length){paint('hue',6);paint('tone',5)}
 function span(g){const c=Geo.geoCentroid(g);return Math.max(...g.coordinates[0].map(p=>Geo.geoDistance(c,p)))}
 const shape=id=>shapes.find(f=>f.id===id);
 const cv=$('globe');
@@ -1310,11 +1336,11 @@ function measure(){
 }
 function aim(){proj.scale(radius()*G.k).translate([G.cx,G.cy]).rotate([G.lam,G.phi])}
 // i Paesi con più notizie sono più alti; quello scelto si alza e diventa bianco
-const GREY=[190,190,202],WHITE=[255,255,255];
-function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREY,h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
+const GREYS=['#cfcfd9','#e6e6ed','#b3b3c1','#dadae3','#c1c1cd'].map(rgb),WHITE=[255,255,255];
+function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREYS[f.tone],h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
 
 /* icone: una per Paese, ferma, con il tema della sua notizia; se sono troppo vicine ne resta una sola */
-const ICON=25;let shown=new Set();
+const ICON=18;let shown=new Set();
 const seenAt=(ll,h)=>{if(R3)return R3.seen(G,ll,h);return facing(ll)?proj(ll):null};
 function icons(){
  const max=G.k>2?18:13,spots=[],out=[],free=shapes.filter(f=>lit(f)&&!(f.id==='IT'&&G.k>=2)).map(f=>({f,n:(shown.has(f.id)?4:0)+(f.id==='IT'?9:0)+fit(news[f.id].items).length+Math.min(1,f.span)})).sort((a,b)=>b.n-a.n);
@@ -1343,8 +1369,9 @@ function draw(t){
  cx.beginPath();path({type:'Sphere'});cx.fillStyle=hex(look.sea);cx.fill();
  cx.beginPath();path(grid);cx.strokeStyle='#ffffff1f';cx.lineWidth=1;cx.stroke();
  cx.lineJoin='round';
- cx.beginPath();shapes.forEach(f=>{if(!lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle=hex(GREY);cx.fill();cx.strokeStyle='#0d0d12';cx.lineWidth=.7;cx.stroke();
- LOOK[cat].land.forEach(c=>{cx.beginPath();shapes.forEach(f=>{if(landOf(f)===c&&lit(f)&&f.id!==G.sel)path(f)});cx.fillStyle=c;cx.fill();cx.stroke()});
+ cx.lineWidth=.6;const fill=(c,ok)=>{cx.beginPath();shapes.forEach(f=>{if(f.id!==G.sel&&ok(f))path(f)});cx.fillStyle=cx.strokeStyle=c;cx.fill();cx.stroke()};
+ GREYS.forEach((c,j)=>fill(hex(c),f=>!lit(f)&&f.tone===j));
+ LOOK[cat].land.forEach(c=>fill(c,f=>lit(f)&&landOf(f)===c));
  const s=G.sel&&shape(G.sel);
  if(s){cx.beginPath();path(s);cx.strokeStyle=lit(s)?landOf(s):'#8a8a99';cx.lineWidth=5;cx.stroke();cx.fillStyle='#fff';cx.fill()}
  if(G.k>=2)pins().forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.i===G.pin?10:7,0,7);cx.fillStyle=p.i===G.pin?PAL.rosa:'#0d0d12';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke()});
@@ -1547,27 +1574,39 @@ document.addEventListener('visibilitychange',spin);
 
 /* --- pagine --- */
 const steps=t=>t.replace(/([.!?])\s+(?=[A-ZÀ-Ý“«0-9])/g,'$1\u0001').split('\u0001');
-// quattro pagine per ogni notizia e una sola attività, diversa da notizia a notizia
+// quattro pagine per ogni notizia e due o tre attività, al massimo una per pagina:
+// 1 cursore, 2 carta, 3 mazzo, 4 quiz oppure gratta oppure indovina
 const SKIN=['k','b','w','c'];
-const PAGES=4,MODES=['quiz','carta','quiz','mazzo','quiz','gratta'];
-const modeOf=(p,i)=>{const m=MODES[i%6];return m==='mazzo'&&steps(p.how).length<2?'carta':m};
-const namesOf=m=>['Cosa è successo','Per capire','Come funziona',m==='quiz'?'Mettiti alla prova':'Lo sapevi?'];
-function pageHTML(p,i,m){
- const st=steps(p.how),words=`<h3>Parole da sapere</h3><div class="words">${p.w.map(w=>`<button class="word" data-word="${esc(w)}">${w}</button>`).join('')}</div>`;
+const PAGES=4;
+const ACTS=[['cursore','carta','quiz'],['carta','indovina'],['mazzo','quiz'],['cursore','mazzo','indovina'],['carta','quiz'],['mazzo','gratta']];
+const actsOf=(p,i)=>new Set(ACTS[i%6].map(a=>a==='mazzo'&&steps(p.how).length<2?'carta':a));
+const namesOf=A=>['Cosa è successo','Per capire','Come funziona',A.has('quiz')?'Mettiti alla prova':A.has('indovina')?'Indovina la parola':'Lo sapevi?'];
+// "quanto ne sapevi": resta sul telefono, non finisce nei punteggi
+const known=load('polis-sapevo',{}),KNOW=['Niente: partiamo da zero.','Qualcosa: ora i dettagli.','Parecchio: prova a spiegarla.'];
+// il significato di una parola della notizia e tre parole tra cui scegliere
+function riddle(p,i){
+ const g=glos.find(x=>x[0]===p.w[0]),same=glos.filter(x=>x[2]===g[2]&&!p.w.includes(x[0])),o=[g[0],same[(i*7+3)%same.length][0],same[(i*7+3+(same.length>>1))%same.length][0]];
+ return {word:g[0],def:g[1].replace(new RegExp(g[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'…'),opts:o.map((_,j)=>o[(j+i)%3])};
+}
+function pageHTML(p,i,A){
+ const st=steps(p.how),k=known[i],z=A.has('indovina')&&riddle(p,i),words=`<h3>Parole da sapere</h3><div class="words">${p.w.map(w=>`<button class="word" data-word="${esc(w)}">${w}</button>`).join('')}</div>`;
  const card=h=>`<div class="sheetc">${h}</div>`;
  return [
- `<h2>Cosa è successo</h2><p class="lead">${p.ns}</p><button class="listen" data-say="${i}">${ic('sound',22)}<span>Ascolta la spiegazione (1 min)</span></button><p class="src">Fonte: <a href="${p.url}" target="_blank" rel="noopener">${p.src}</a>, ${p.ago}</p>${p.ph?`<p class="src">${esc(photoNote(p))} (<a href="${p.ph[3]}" target="_blank" rel="noopener">Wikimedia Commons</a>). Foto di repertorio, non scattata durante la notizia.</p>`:''}`,
- `<h2>Per capire</h2>`+(m==='carta'?`<button class="flip" data-flip aria-pressed="false"><span class="fin"><span class="fa"><b>${p.t} ${p.h}</b><span>Tocca per girare la carta</span></span><span class="fb2" aria-hidden="true"><strong>${p.s}</strong><span>${p.easy}</span></span></span></button>`:card(`<h3>${p.t} ${p.h}</h3><p>${p.s}</p><p>${p.easy}</p>`)),
- `<h2>Come funziona</h2>`+(m==='mazzo'?`<div class="pile">${st.map((s,j)=>`<button class="leaf" data-leaf="${j}" style="--o:${j};--bgc:${[...tone(p).slice(1),tone(p)[0]][j%3]}"><em>${j+1}<small>di ${st.length}</small></em><span>${s}</span></button>`).join('')}</div><p class="tip">Tocca la carta per il passaggio dopo</p>`:card(`<p>${p.how}</p>`))+`<h3>Perché ti riguarda</h3><p>${p.why}</p>`,
- m==='quiz'?`<h2>${p.q[0]}</h2><div class="ans">${p.q[1].map((o,j)=>`<button data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="fb" id="fb${i}" aria-live="polite"></p>${words}`
- :`<h2>Lo sapevi?</h2>${m==='gratta'?`<div class="scratch"><p>${p.fact}</p><canvas data-scratch role="button" tabindex="0" aria-label="Gratta o premi Invio per scoprire"></canvas></div>`:card(`<p class="lead">${p.fact}</p>`)}${words}`
+ `<h2>Cosa è successo</h2><p class="lead">${p.ns}</p><button class="listen" data-say="${i}">${ic('sound',22)}<span>Ascolta la spiegazione (1 min)</span></button>${A.has('cursore')?`<div class="know"><label for="kn${i}">Quanto ne sapevi già?</label><input type="range" id="kn${i}" data-know="${i}" min="0" max="2" step="1" value="${k??1}"><div><span>Niente</span><span>Qualcosa</span><span>Parecchio</span></div><p aria-live="polite">${k==null?'Sposta il cursore':KNOW[k]}</p></div>`:''}<p class="src">Fonte: <a href="${p.url}" target="_blank" rel="noopener">${p.src}</a>, ${p.ago}</p>${p.ph?`<p class="src">${esc(photoNote(p))} (<a href="${p.ph[3]}" target="_blank" rel="noopener">Wikimedia Commons</a>). Foto di repertorio, non scattata durante la notizia.</p>`:''}`,
+ `<h2>Per capire</h2>`+(A.has('carta')?`<button class="flip" data-flip aria-pressed="false"><span class="fin"><span class="fa"><b>${p.t} ${p.h}</b><span>Tocca per girare la carta</span></span><span class="fb2" aria-hidden="true"><strong>${p.s}</strong><span>${p.easy}</span></span></span></button>`:card(`<h3>${p.t} ${p.h}</h3><p>${p.s}</p><p>${p.easy}</p>`)),
+ `<h2>Come funziona</h2>`+(A.has('mazzo')?`<div class="pile">${st.map((s,j)=>`<button class="leaf" data-leaf="${j}" style="--o:${j};--bgc:${[...tone(p).slice(1),tone(p)[0]][j%3]}"><em>${j+1}<small>di ${st.length}</small></em><span>${s}</span></button>`).join('')}</div><p class="tip">Tocca la carta per il passaggio dopo</p>`:card(`<p>${p.how}</p>`))+`<h3>Perché ti riguarda</h3><p>${p.why}</p>`,
+ A.has('quiz')?`<h2>${p.q[0]}</h2><div class="ans">${p.q[1].map((o,j)=>`<button data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="fb" id="fb${i}" aria-live="polite"></p>${words}`
+ :z?`<h2>Indovina la parola</h2>${card(`<p class="lead">${z.def}</p>`)}<div class="ans" style="margin-top:14px">${z.opts.map(o=>`<button data-guess="${i}">${o}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`
+ :`<h2>Lo sapevi?</h2>${A.has('gratta')?`<div class="scratch"><p>${p.fact}</p><canvas data-scratch role="button" tabindex="0" aria-label="Gratta o premi Invio per scoprire"></canvas></div>`:card(`<p class="lead">${p.fact}</p>`)}${words}`
  ].map(h=>`<div class="pin">${h}</div>`);
 }
+// se il testo scorre, la barra in alto prende il colore della pagina e resta leggibile
+function tint(st){const r=Math.round(st.pos),pg=st.pages[r];st.head.style.background=r&&Math.abs(st.pos-r)<1e-3&&pg.scrollTop>4?getComputedStyle(pg).getPropertyValue('--pb'):''}
 function story(post){
  if(post._st)return post._st;
- const i=+post.dataset.i,p=posts[i],m=modeOf(p,i),names=namesOf(m),deck=post.querySelector('.deck'),n=[...$('feed').children].indexOf(post);
+ const i=+post.dataset.i,p=posts[i],A=actsOf(p,i),names=namesOf(A),deck=post.querySelector('.deck'),n=[...$('feed').children].indexOf(post);
  const pages=[deck.querySelector('.front')];
- pageHTML(p,i,m).forEach((h,j)=>{const d=document.createElement('section');d.className='pg page s-'+SKIN[j];d.setAttribute('aria-label',names[j]);d.innerHTML=h;d.hidden=true;deck.append(d);pages.push(d)});
+ pageHTML(p,i,A).forEach((h,j)=>{const d=document.createElement('section');d.className='pg page s-'+SKIN[j];d.setAttribute('aria-label',names[j]);d.innerHTML=h;d.hidden=true;d.addEventListener('scroll',()=>tint(post._st),{passive:true});deck.append(d);pages.push(d)});
  const head=document.createElement('div');head.className='shead';head.innerHTML=`<div class="segs">${names.map(()=>'<i><u></u></i>').join('')}</div><button data-page="0" aria-label="Chiudi e torna alla notizia">${ic('x',22,2.4)}</button>`;
  const foot=document.createElement('div');foot.className='sfoot';foot.innerHTML=`<button data-step="-1" aria-label="Pagina precedente">${ic('back',24,2.4)}</button><button data-step="1"></button>`;
  deck.append(head,foot);
@@ -1591,7 +1630,7 @@ function paintStory(st){
   ['transform','transformOrigin','opacity','filter','clipPath','zIndex','visibility'].forEach(k=>el.style[k]='')});
  if(f){const A=st.pages[a],B=st.pages[b];
   if(quiet.matches){B.style.zIndex=3;B.style.opacity=f}else TURNS[NAMES[st.n%NAMES.length]](f,A.style,B.style,w,h);}
- st.deck.classList.toggle('turning',!!f);
+ st.deck.classList.toggle('turning',!!f);tint(st);
  const open=Math.min(1,x);st.head.style.opacity=st.foot.style.opacity=open;st.head.style.visibility=st.foot.style.visibility=open>.02?'':'hidden';
  st.head.querySelectorAll('u').forEach((u,j)=>u.style.transform=`scaleX(${Math.max(0,Math.min(1,x-j))})`);
  const r=Math.round(x);if(st.at!==r){st.at=r;st.head.classList.toggle('dark',!!r&&SKIN[r-1]==='k');
@@ -1636,7 +1675,7 @@ new ResizeObserver(()=>{if(!hold&&!slide)feedEl.scrollTop=topOf(F.idx)}).observe
 feedEl.addEventListener('scroll',()=>{if(!slide&&!(hold&&hold.on==='y')&&Math.abs(feedEl.scrollTop-topOf(F.idx))>1.5&&!(hold&&!hold.on))feedEl.scrollTop=topOf(F.idx)});
 
 feedEl.addEventListener('pointerdown',e=>{
- const post=e.target.closest('.post');if(!post||!e.isPrimary||e.button||e.target.closest('[data-scratch]'))return;
+ const post=e.target.closest('.post');if(!post||!e.isPrimary||e.button||e.target.closest('[data-scratch],input'))return;
  cancelAnimationFrame(slide);slide=0;
  hold={post,id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,t:e.timeStamp,v:0,y0:e.clientY,path:[],on:'',from:post._st?Math.round(post._st.pos):0,top:feedEl.scrollTop};lean(e);
 });

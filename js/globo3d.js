@@ -16,14 +16,14 @@ uniform mat3 uL;   // assi della luce (ultima colonna: direzione)
 `;
 const LAND_VS=`
 layout(location=0) in vec2 aLL;layout(location=1) in vec2 aN;layout(location=2) in vec2 aI;
-uniform sampler2D uTab;uniform float uLift;
+uniform sampler2D uTab;
 ${VIEW}${LIGHT}
 out vec3 vV,vN,vCol;out float vT,vWall,vLit;flat out float vId;
 void main(){
  vec4 c=texelFetch(uTab,ivec2(int(aI.x),0),0),e=texelFetch(uTab,ivec2(int(aI.x),1),0);
  vec3 g=globe(aLL),east=vec3(cos(aLL.x),0.,-sin(aLL.x)),north=cross(g,east);
  // oltre l'orizzonte i rilievi si abbassano, così il bordo del globo resta pulito
- float h=c.a*.16*aI.y*smoothstep(-.10,.30,turn(g).z)+uLift;
+ float h=c.a*.16*aI.y*smoothstep(-.10,.30,turn(g).z);
  vec3 v=tip(turn(g*(1.+h))-vec3(0.,0.,uCam.x));
  vWall=dot(aN,aN)>.1?1.:0.;
  vN=tip(turn(vWall>.5?normalize(east*aN.x+north*aN.y):g));
@@ -41,7 +41,6 @@ void main(){
  o=vec4(c,1.);
 }`;
 const PICK_FS='in vec3 vV,vN,vCol;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4((vId+1.)/255.,vLit,0.,1.);}';
-const LINE_FS='in vec3 vV,vN,vCol;in float vT,vWall,vLit;flat in float vId;out vec4 o;void main(){o=vec4(vec3(.05),1.);}';
 const SEA_VS=`layout(location=0) in vec2 aLL;${VIEW}${LIGHT}
 out vec3 vV,vN;
 void main(){vec3 g=globe(aLL),v=tip(turn(g)-vec3(0.,0.,uCam.x));vN=tip(turn(g));vV=v;gl_Position=clip(v);}`;
@@ -95,7 +94,7 @@ function rings(f){
 const area=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]-r[i][0])*(r[j][1]+r[i][1]);return a/2};
 const inside=(p,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c};
 function mesh(shapes){
- const tri=[],wall=[],line=[],MAX=6*RAD;
+ const tri=[],wall=[],MAX=6*RAD;
  // la distanza conta quanto è curva la superficie: verso i poli i gradi di longitudine sono corti
  const len=(a,b)=>Math.hypot((a[0]-b[0])*Math.max(.25,Math.cos((a[1]+b[1])/2)),a[1]-b[1]);
  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -120,25 +119,24 @@ function mesh(shapes){
       if(len(a,b)>MAX&&n<9){const q=mid(a,b);go(a,q,n+1);go(q,b,n+1);return}
       const cs=Math.cos((a[1]+b[1])/2);let nx=(b[1]-a[1]),ny=-(b[0]-a[0])*cs;const l=Math.hypot(nx,ny)||1;nx*=sign/l;ny*=sign/l;
       [[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]].forEach(([p,t])=>wall.push(p[0],p[1],nx,ny,id,t));
-      line.push(a[0],a[1],0,0,id,1,b[0],b[1],0,0,id,1);
      };go(a,b,0);
     });
    });
   });
  });
- return {tri,wall,line};
+ return {tri,wall};
 }
 function sphere(){const o=[],A=96,B=48;for(let i=0;i<A;i++)for(let j=0;j<B;j++){const x=k=>k/A*2*Math.PI-Math.PI,y=k=>k/B*Math.PI-Math.PI/2;o.push(x(i),y(j),x(i+1),y(j),x(i+1),y(j+1),x(i),y(j),x(i+1),y(j+1),x(i),y(j+1))}return o}
 
 function make(cv,shapes,colors){
  const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
  if(!gl)return null;
- const data=mesh(shapes),geo=new Float32Array([].concat(data.tri,data.wall,data.line)),nT=data.tri.length/6,nW=data.wall.length/6,nL=data.line.length/6,sea=new Float32Array(sphere());
+ const data=mesh(shapes),geo=new Float32Array([].concat(data.tri,data.wall)),nT=data.tri.length/6,nW=data.wall.length/6,sea=new Float32Array(sphere());
  const N=shapes.length,tab=new Uint8Array(N*2*4),hgt=new Float32Array(N),col=new Float32Array(N*3);
  let r={};
  function init(){
   r={};
-  r.land=GLK.program(gl,LAND_VS,LAND_FS);r.pick=GLK.program(gl,LAND_VS,PICK_FS);r.line=GLK.program(gl,LAND_VS,LINE_FS);
+  r.land=GLK.program(gl,LAND_VS,LAND_FS);r.pick=GLK.program(gl,LAND_VS,PICK_FS);
   r.sea=GLK.program(gl,SEA_VS,SEA_FS);r.back=GLK.program(gl,GLK.QUAD,BACK_FS);r.pin=GLK.program(gl,PIN_VS,PIN_FS);r.mark=GLK.program(gl,MARK_VS,MARK_FS);r.solid=GLK.program(gl,SOLID_VS,SOLID_FS);
   const vao=(arr,attrs,stride,use)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);if(arr)gl.bufferData(gl.ARRAY_BUFFER,arr,use||gl.STATIC_DRAW);attrs.forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4)});return {v,b}};
   r.gLand=vao(geo,[[2,0],[2,2],[2,4]],6);r.gSea=vao(sea,[[2,0]],2);r.gPin=vao(null,[[4,0]],4);r.gMark=vao(null,[[4,0],[1,4]],5);r.gSolid=vao(null,[[3,0],[3,3]],6);r.gNone=gl.createVertexArray();
@@ -169,7 +167,7 @@ function make(cv,shapes,colors){
  const toScreen=(G,m,v)=>{const w=m.cam[1]-v[2];return [G.cx+v[0]*m.cam[1]*m.s/w,G.cy-v[1]*m.cam[1]*m.s/w]};
  function view(p,G,m){
   gl.useProgram(p.p);const u=p.u;gl.uniform4fv(u.uC,m.C);gl.uniform4fv(u.uCam,m.cam);gl.uniform4f(u.uP,2*m.s/G.w,2*m.s/G.h,G.cx/G.w*2-1,1-G.cy/G.h*2);
-  if(u.uL)gl.uniformMatrix3fv(u.uL,false,axes);if(u.uTab)gl.uniform1i(u.uTab,0);if(u.uLift)gl.uniform1f(u.uLift,0);
+  if(u.uL)gl.uniformMatrix3fv(u.uL,false,axes);if(u.uTab)gl.uniform1i(u.uTab,0);
  }
  const land=()=>{gl.bindVertexArray(r.gLand.v);gl.drawArrays(gl.TRIANGLES,0,nT+nW)};
  // colori e altezze scivolano verso il nuovo valore: i Paesi salgono e scendono
@@ -211,10 +209,9 @@ function make(cv,shapes,colors){
   const c=tip(m,[0,0,0]),dc=Math.hypot(c[0],c[1],m.cam[1]-c[2]),hc=toScreen(G,m,c),hr=m.cam[1]*m.s/Math.sqrt(Math.max(.05,dc*dc-1));
   gl.uniform2f(u.uRes,G.w,G.h);gl.uniform1f(u.uDpr,cv.height/G.h);gl.uniform3f(u.uO,G.cx,G.cy,0);gl.uniform3fv(u.uBase,m.bg);gl.uniform3fv(u.uDisc,f(look.disc));gl.uniform1f(u.uT,t);gl.uniform4f(u.uHalo,hc[0]-G.cx,hc[1]-G.cy,hr,0);
   gl.bindVertexArray(r.gNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
-  // mare, terre, confini
+  // mare e terre
   view(r.sea,G,m);gl.uniform1f(r.sea.u.uFlat,0);gl.uniform3fv(r.sea.u.uSea,f(look.sea));gl.bindVertexArray(r.gSea.v);gl.drawArrays(gl.TRIANGLES,0,sea.length/2);
   view(r.land,G,m);land();
-  view(r.line,G,m);gl.uniform1f(r.line.u.uLift,.0006);gl.bindVertexArray(r.gLand.v);gl.drawArrays(gl.LINES,nT+nW,nL);
   if(pins.length){
    const a=[];pins.forEach(p=>{const x=p.ll[0]*RAD,y=p.ll[1]*RAD,b=1+p.base,q=p.sel?.05:.034;for(let j=0;j<14;j++)a.push(x,y,b+q*j/14,3);a.push(x,y,b+q,p.sel?-26:18)});
    view(r.pin,G,m);gl.uniform1f(r.pin.u.uDpr,cv.height/G.h);gl.bindVertexArray(r.gPin.v);gl.bindBuffer(gl.ARRAY_BUFFER,r.gPin.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,a.length/4);
