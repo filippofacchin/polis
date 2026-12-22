@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POLIS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="POLIS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Prototipo interattivo di POLIS, un'app in stile TikTok che spiega la politica e l'attualità ai ragazzi, anche moda, sport, trend, personaggi famosi e cinema, con parole semplici e in modo neutrale. Si scorrono notizie brevi in verticale, si scorre a destra per la spiegazione della notizia con quiz e ascolto, si consulta il glossario Parole e una mappa del mondo con notizie vere per paese e città. Interfaccia chiara bianca, blu e gialla dentro un telefono.">
+<link rel="stylesheet" href="lib/jsvectormap.min.css">
+<style>
+@font-face{font-family:Inter;src:url(lib/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(lib/inter-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+:root{color-scheme:light;--bg:#eef1f6;--ink:#10213f;--dim:#5d6b82;--line:#e2e7ef;--card:#fff;--blue:#2453b8;--blue2:#e8eefb;--yel:#f5b800;--yel2:#fff4cc;--sea:#cfe3f5}
+:root[data-theme=dark]{--bg:#0e1526}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1526}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+svg{display:block}
+
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,400px) minmax(0,330px);justify-content:center;align-items:center;gap:56px;padding:24px}
+.intro{color:var(--ink)}
+:root[data-theme=dark] .intro{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .intro{color:#fff}}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:40px;letter-spacing:.5px}
+.intro h1{font-size:30px;font-weight:800;margin-top:14px}
+.intro p{opacity:.75;margin:14px 0 0}
+.intro ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+.intro li{display:flex;gap:12px}
+.intro li b{display:block}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--yel);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:14px}
+.note{font-size:13px}
+
+.phone{position:relative;width:100%;height:min(820px,calc(100vh - 48px));background:#fff;border-radius:46px;border:10px solid #111;box-shadow:0 40px 80px -24px #0006;overflow:hidden;display:flex;flex-direction:column;grid-row:1}
+.phone::before{content:"";position:absolute;top:8px;left:50%;width:108px;height:28px;margin-left:-54px;background:#111;border-radius:20px;z-index:40}
+@media(max-width:820px){.stage{display:block;padding:0}.intro{display:none}.phone{height:100%;border:0;border-radius:0;box-shadow:none}.phone::before{display:none}}
+
+.views{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.bar{display:flex;align-items:center;gap:8px;padding:44px 14px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.bar h2{flex:1;text-align:center;font-size:17px;font-weight:700}
+.pills{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.pill{flex:none;border-radius:99px;padding:6px 13px;font-size:14px;font-weight:600;background:#f1f3f7;min-height:36px}
+.pill[aria-pressed=true]{background:var(--blue);color:#fff}
+
+/* feed */
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar,.post::-webkit-scrollbar{display:none}
+.post{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;overflow:hidden}
+.front{display:flex;flex-direction:column;background:#fff}
+.pic{position:relative;flex:1;min-height:0;overflow:hidden}
+.pic svg.art{position:absolute;inset:0;width:100%;height:100%}
+.pic::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0b1530e6)}
+.cap{position:absolute;left:16px;right:70px;bottom:16px;z-index:2;color:#fff}
+.tag{display:inline-block;background:var(--blue);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.cap h2{font-size:clamp(25px,7vw,31px);font-weight:800;font-style:italic;margin-top:10px}
+.hl{display:inline-block;background:var(--yel);color:var(--ink);padding:0 8px 2px;border-radius:8px;margin-top:4px;transform:rotate(-1.5deg)}
+.time{position:absolute;top:12px;right:12px;z-index:2;background:#0007;color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:2px 8px}
+.side{position:absolute;right:10px;bottom:20px;z-index:2;display:grid;gap:12px;justify-items:center}
+.side button{width:46px;height:46px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;color:#fff}
+.side button[aria-pressed=true]{color:var(--yel)}
+.side button[aria-pressed=true] svg{fill:currentColor}
+.under{padding:12px 16px 10px}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.who b{color:var(--ink)}
+.under p{margin:6px 0 0;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.swipe{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px;font-size:13px;font-weight:600;color:var(--dim)}
+.go{width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.go svg{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.dots{display:flex;justify-content:center;gap:5px;padding-top:6px}
+.dots i{width:16px;height:4px;border-radius:9px;background:var(--line)}
+.dots i.on{background:var(--yel);width:26px}
+
+.detail{background:#f6f8fb;display:flex;flex-direction:column}
+.detail .bar{flex:none}
+.detail .bar button{width:44px;height:44px;display:grid;place-items:center}
+.dbody{flex:1;overflow-y:auto;padding:18px 16px 28px}
+.dbody>h2{font-size:28px;font-weight:800;color:var(--blue)}
+.dbody>.hl{font-size:19px;font-weight:800;margin:6px 0 16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.box h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.box p{margin:0;font-size:15px}
+.lab{font-size:12px;font-weight:700;color:var(--dim);display:block;margin-bottom:2px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ans button{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:14px;font-weight:600;min-height:44px}
+.ans button.ok{background:var(--yel);border-color:var(--yel)}
+.ans button.no{background:#fde8e8;border-color:#f3b4b4}
+.fb{font-size:14px;margin-top:8px!important;display:none}
+.fb.on{display:block}
+.listen{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:700;font-size:15px;min-height:52px}
+.listen svg{color:var(--blue)}
+.fact{display:flex;gap:12px;align-items:center}
+.fact svg{flex:none;color:var(--dim)}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.word{background:var(--blue2);color:var(--blue);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;min-height:40px}
+
+/* glossary + profile */
+.pad{flex:1;overflow-y:auto;padding:16px}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.search{display:flex;align-items:center;gap:8px;background:#f1f3f7;border-radius:12px;padding:0 12px;color:var(--dim)}
+.search input{flex:1;font:16px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:12px 0;outline:0}
+.search:focus-within{outline:3px solid var(--yel)}
+#list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+#list button{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:block}
+#list b{font-size:16px;display:flex;justify-content:space-between;gap:8px}
+#list b i{font-style:normal;color:var(--blue);font-weight:700}
+#list span{display:none;margin-top:6px;font-size:15px}
+#list .open{border-color:var(--yel);background:var(--yel2)}
+#list .open span{display:block}
+.empty{color:var(--dim);text-align:center;padding:24px 0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat div{background:var(--yel2);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:30px;font-weight:800}
+.saved{display:grid;gap:8px}
+.saved button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-weight:600;min-height:48px}
+
+/* map */
+.mtop{padding:44px 14px 8px;background:#fff}
+.mtop h2{text-align:center;font-size:17px;font-weight:700;margin-bottom:10px}
+.mtop .pills{margin-top:10px}
+.pill.sm{font-size:13px;padding:5px 12px;min-height:34px}
+.pill.sm[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+.mapwrap{flex:1;position:relative;min-height:0;background:var(--sea)}
+#map{position:absolute;inset:0}
+.jvm-zoom-btn{background:#fff!important;color:var(--ink)!important;width:32px!important;height:32px!important;line-height:30px!important;font-size:20px!important;border-radius:8px!important;left:auto!important;right:10px!important;top:auto!important;box-shadow:0 2px 6px #0002}
+.jvm-zoomin{bottom:52px}.jvm-zoomout{bottom:14px}
+.jvm-tooltip{background:var(--ink)!important;font-family:Inter,sans-serif!important;font-size:13px!important;border-radius:8px!important}
+#pop{position:absolute;left:12px;right:12px;top:12px;max-height:calc(100% - 24px);overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 10px 30px #10213f33;padding:14px 16px;display:none;z-index:5}
+#pop.on{display:block}
+#pop .x{position:absolute;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;color:var(--dim)}
+#pop .lab{text-transform:none}
+.item{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:8px}
+.item b{display:block;font-size:15px}
+.item small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.item em{font-style:normal;font-size:12px;font-weight:700;color:var(--blue)}
+.hintmap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--yel);font-weight:700;font-size:13px;border-radius:99px;padding:8px 14px;white-space:nowrap;box-shadow:0 4px 12px #0002}
+
+nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 6px max(8px,env(safe-area-inset-bottom))}
+nav button{flex:1;display:grid;justify-items:center;gap:1px;padding:6px 0;min-height:50px;font-size:11px;font-weight:600;color:#8b96a8}
+nav button[aria-selected=true]{color:var(--yel)}
+nav button[aria-selected=true] span{color:var(--ink)}
+
+.sheet{position:absolute;inset:0;z-index:30;background:#10213f80;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:14px 22px 26px}
+.sheet>div::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:#d5dbe5;margin:0 auto 14px}
+.sheet h3{font-size:22px;font-weight:800;color:var(--blue)}
+.sheet p{margin:8px 0 18px}
+.sheet button{width:100%;background:var(--yel);font-weight:700;border-radius:14px;min-height:48px}
+@media(prefers-reduced-motion:reduce){.go svg{animation:none}}
+
+/* iPhone: il telefono finto sparisce e l'app riempie lo schermo vero */
+@media(max-width:820px){
+ html,body{background:#fff;overscroll-behavior:none}
+ body{height:100dvh}
+ .bar,.mtop{padding-top:max(10px,env(safe-area-inset-top))}
+}
+button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#map{touch-action:none}
+.install{background:var(--blue2);border-radius:16px;padding:14px 16px;margin-top:16px;font-size:15px}
+.install b{display:block;color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="intro">
+    <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M32 12a14 14 0 1 0 0 16" fill="none" stroke="#f5b800" stroke-width="7" stroke-linecap="round"/><path d="M27 17a7 7 0 1 0 0 6" fill="none" stroke="#2453b8" stroke-width="5" stroke-linecap="round"/></svg>POLIS</div>
+    <h1>Politica e attualità per ragazzi: semplice, rapida, interattiva.</h1>
+    <p>Prototipo dell'app. Provalo qui accanto con il mouse, la rotella o le frecce della tastiera.</p>
+    <ul>
+      <li><span class="num">1</span><div><b>Feed di notizie</b>Una notizia per ogni post: politica, ma anche moda, sport, trend, personaggi famosi e cinema.</div></li>
+      <li><span class="num">2</span><div><b>La notizia spiegata</b>Scorri a destra: contesto in parole semplici, quiz e ascolto.</div></li>
+      <li><span class="num">3</span><div><b>Mappa interattiva</b>Le notizie di ogni paese e città.</div></li>
+    </ul>
+    <p class="note">Spieghiamo come funzionano le cose, senza prendere parte. Notizie vere aggiornate al 22 dicembre 2026, con la fonte di ognuna.</p>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="views">
+      <section class="view on" id="v-feed">
+        <div class="bar">
+          <svg width="28" height="28" viewBox="0 0 40 40" aria-label="POLIS"><path d="M32 12a14 14 0 1 0 0 16" fill="none" stroke="#f5b800" stroke-width="7" stroke-linecap="round"/><path d="M27 17a7 7 0 1 0 0 6" fill="none" stroke="#2453b8" stroke-width="5" stroke-linecap="round"/></svg>
+          <div class="pills" id="topics"></div>
+        </div>
+        <div id="feed" tabindex="0" aria-label="Feed dei post"></div>
+      </section>
+
+      <section class="view" id="v-words">
+        <div class="bar"><h2>Parole</h2></div>
+        <div class="pad">
+          <p class="sub">Le parole che senti al TG, spiegate in modo semplice.</p>
+          <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cerca una parola…" aria-label="Cerca nel glossario" autocomplete="off"></label>
+          <ul id="list"></ul>
+        </div>
+      </section>
+
+      <section class="view" id="v-map">
+        <div class="mtop">
+          <h2>Mappa</h2>
+          <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" type="search" placeholder="Cerca Paese o città…" aria-label="Cerca Paese o città" autocomplete="off" list="places"></label>
+          <datalist id="places"></datalist>
+          <div class="pills" id="cats"></div>
+        </div>
+        <div class="mapwrap"><div id="map"></div><div id="pop" role="dialog" aria-live="polite"></div><span class="hintmap" id="hintmap">Tocca un Paese colorato o un pin</span></div>
+      </section>
+
+      <section class="view" id="v-me">
+        <div class="bar"><h2>Profilo</h2></div>
+        <div class="pad" id="me"></div>
+      </section>
+    </div>
+    <nav role="tablist" id="nav"></nav>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div><h3 id="sh-t"></h3><p id="sh-d"></p><button id="sh-x">Ho capito</button></div></div>
+  </div>
+</div>
+
+<script src="lib/jsvectormap.min.js"></script>
+<script src="lib/world.js"></script>
+<script>
+{
+/* ---------- contenuti ---------- */
+const posts=[
+ {k:'Istituzioni',art:'pal',sky:['#7fb2e6','#f6d9a8'],t:'Ostruzionismo',h:'cos’è?',s:'Parlare per ore o presentare migliaia di modifiche per rallentare una legge.',min:'0:52',
+  easy:'In Parlamento, chi è contrario a una legge può provare a rallentarla: fa interventi lunghissimi o propone tantissime modifiche (si chiamano emendamenti).',
+  how:'Le regole del Parlamento lo permettono, ma mettono dei limiti. Per esempio si può fissare un tempo massimo per parlare. Lo usano partiti di ogni colore, di solito quando sono all’opposizione.',
+  why:'Per chi lo usa è un modo per farsi sentire. Per chi lo subisce è un modo per bloccare le decisioni. Capire come funziona ti aiuta a farti un’idea tua.',
+  q:['L’ostruzionismo è legale?',['Sì, con dei limiti','No, è vietato'],0,'È permesso dalle regole del Parlamento, che però fissano dei limiti di tempo.'],
+  fact:'Una parola che viene dall’idea di “mettere ostacoli”.',w:['Emendamento','Opposizione','Maggioranza']},
+ {k:'Economia',art:'eco',sky:['#2453b8','#7fa6ea'],t:'Legge di bilancio',h:'cos’è?',s:'La legge con cui ogni anno lo Stato decide come spendere i soldi e dove prenderli.',min:'0:58',
+  easy:'È come il bilancio di una famiglia, ma per tutto il Paese: quanto entra (soprattutto tasse) e quanto si spende (scuola, sanità, pensioni, bonus).',
+  how:'Il governo la scrive e la presenta al Parlamento entro il 20 ottobre. Camera e Senato la devono approvare entro il 31 dicembre.',
+  why:'Qui si decide, per esempio, quanti soldi vanno alle borse di studio, ai trasporti o alla sanità.',
+  q:['Entro quando va approvata?',['31 dicembre','30 giugno'],0,'Va approvata entro il 31 dicembre, per l’anno che inizia.'],
+  fact:'Se non si approva in tempo scatta l’“esercizio provvisorio”: lo Stato può spendere solo il minimo.',w:['Legge di bilancio','Debito pubblico','PIL']},
+ {k:'Istituzioni',art:'pal',sky:['#f3b47a','#fde7c2'],t:'Perché due Camere?',h:'spiegato',s:'Camera e Senato fanno lo stesso lavoro. Ogni legge deve passare da tutte e due.',min:'0:47',
+  easy:'In Italia il Parlamento ha due parti: la Camera dei deputati e il Senato. Hanno gli stessi poteri.',
+  how:'Una legge è approvata solo se tutte e due votano lo stesso testo. Se una cambia anche una parola, il testo torna all’altra. Questo avanti e indietro si chiama “navetta”.',
+  why:'Per alcuni serve a controllare meglio le leggi. Per altri rallenta troppo le decisioni. Se ne discute da anni.',
+  q:['Una legge può passare solo alla Camera?',['Sì','No, serve anche il Senato'],1,'Serve il voto di tutte e due le Camere sullo stesso testo.'],
+  fact:'Dal 2022 i parlamentari sono 600: 400 deputati e 200 senatori eletti.',w:['Bicameralismo','Fiducia']},
+ {k:'Economia',art:'eco',sky:['#16336f','#2453b8'],t:'Lo spread',h:'cos’è?',s:'Quanto paga in più l’Italia, rispetto alla Germania, per farsi prestare soldi.',min:'0:55',
+  easy:'Lo Stato si fa prestare soldi vendendo dei titoli (i BTP). Chi presta vuole degli interessi. Lo spread è la differenza tra gli interessi che paga l’Italia e quelli che paga la Germania.',
+  how:'Si misura in “punti”: 100 punti vogliono dire 1% di interessi in più. Se lo spread sale, chi presta ha meno fiducia e chiede interessi più alti.',
+  why:'Più soldi spesi per gli interessi vuol dire meno soldi per altre cose. Uno spread alto può far salire anche il costo di mutui e prestiti.',
+  q:['Se lo spread sale, lo Stato paga…',['Più interessi','Meno interessi'],0,'Più lo spread è alto, più interessi deve pagare lo Stato.'],
+  fact:'Si confronta con la Germania perché i suoi titoli sono considerati tra i più sicuri d’Europa.',w:['Spread','Debito pubblico','BCE']},
+ {k:'Istituzioni',art:'pal',sky:['#9ec3ea','#e9f2fb'],t:'Il Presidente',h:'chi lo sceglie?',s:'Non lo votano i cittadini: lo eleggono i parlamentari e 58 delegati delle Regioni.',min:'0:50',
+  easy:'Il Presidente della Repubblica è il capo dello Stato. Controlla che si rispetti la Costituzione e rappresenta tutti gli italiani. Resta in carica 7 anni.',
+  how:'Lo votano deputati e senatori tutti insieme, più 3 delegati per ogni Regione (1 per la Valle d’Aosta). Nei primi tre voti servono i due terzi; dal quarto basta più della metà.',
+  why:'Quando un governo cade è lui che parla con i partiti (le consultazioni) per capire se si può formare un nuovo governo.',
+  q:['Il Presidente lo votano i cittadini?',['Sì','No'],1,'Lo eleggono i parlamentari insieme ai delegati delle Regioni.'],
+  fact:'Per diventare Presidente bisogna avere almeno 50 anni.',w:['Consultazioni','Maggioranza']},
+ {k:'Istituzioni',art:'pal',sky:['#c7d7ee','#fff4cc'],t:'Come nasce un governo',h:'in 3 passi',s:'Alle elezioni non voti il governo: voti i parlamentari. Poi il governo deve avere la loro fiducia.',min:'0:57',
+  easy:'Con le elezioni scegli chi va in Parlamento. Il governo (il Presidente del Consiglio e i ministri) nasce dopo.',
+  how:'1. Il Presidente della Repubblica parla con i partiti. 2. Dà l’incarico a una persona, che sceglie i ministri. 3. Il governo chiede la fiducia a Camera e Senato entro 10 giorni.',
+  why:'Se la maggioranza non lo sostiene più, il governo può cadere anche senza nuove elezioni: è la crisi di governo.',
+  q:['Alle elezioni politiche voti il governo?',['Sì, direttamente','No, voti i parlamentari'],1,'Voti il Parlamento; il governo nasce dopo e ha bisogno della sua fiducia.'],
+  fact:'Un governo può cambiare anche senza nuove elezioni, se in Parlamento nasce un’altra maggioranza.',w:['Fiducia','Coalizione','Crisi di governo']},
+ {k:'Voto',art:'vote',sky:['#ffcf47','#fff4cc'],t:'Referendum',h:'quando vale?',s:'Per cancellare una legge deve votare più della metà degli aventi diritto.',min:'0:49',
+  easy:'Con il referendum abrogativo i cittadini possono cancellare una legge, o una parte di essa. Si vota Sì (cancellare) o No (tenere).',
+  how:'Lo possono chiedere 500.000 elettori con una firma, o 5 consigli regionali. È valido solo se vota più della metà degli aventi diritto: questo numero si chiama quorum.',
+  why:'Per questo anche non andare a votare ha un peso. Il referendum sulle modifiche alla Costituzione, invece, non ha quorum.',
+  q:['Vale se vota il 30% delle persone?',['Sì','No'],1,'Serve il quorum: deve votare più della metà degli aventi diritto.'],
+  fact:'Il primo referendum abrogativo in Italia si è votato nel 1974.',w:['Quorum','Astensionismo']},
+ {k:'Europa',art:'eu',sky:['#1d3f94','#2453b8'],t:'Chi decide',h:'in Europa?',s:'Un’istituzione propone le leggi, altre due le approvano. Una delle due la eleggi tu.',min:'0:56',
+  easy:'L’Unione europea è un gruppo di 27 Paesi che prendono insieme alcune decisioni. Le leggi europee valgono in tutti questi Paesi.',
+  how:'La Commissione europea propone le leggi. Le approvano il Parlamento europeo, eletto dai cittadini ogni 5 anni, e il Consiglio dell’UE, dove ci sono i ministri dei governi.',
+  why:'Sono decisioni europee, per esempio, la fine dei costi di roaming nel 2017, il caricatore unico USB-C e l’Erasmus.',
+  q:['Chi propone le leggi europee?',['La Commissione','Il Parlamento europeo'],0,'Le propone la Commissione; Parlamento e Consiglio le approvano.'],
+  fact:'Il Parlamento europeo ha 720 deputati: 76 sono eletti in Italia.',w:['Sovranità','BCE']},
+ {k:'Moda',art:'fashion',sky:['#ffd6e4','#fff4cc'],t:'Fast fashion',h:'cos’è?',s:'Vestiti nuovi ogni settimana a prezzi bassissimi. Come funziona e perché se ne parla.',min:'0:48',
+  easy:'“Fast fashion” vuol dire “moda veloce”. Sono i marchi che producono tantissimi vestiti, molto in fretta, copiando le tendenze del momento.',
+  how:'Le collezioni nei negozi cambiano spessissimo, anche ogni poche settimane. Per tenere i prezzi bassi, i vestiti vengono prodotti in grandi quantità, spesso in Paesi dove produrre costa meno.',
+  why:'Per molti è un modo per vestirsi alla moda spendendo poco. Altri criticano l’impatto sull’ambiente e le condizioni di chi lavora nelle fabbriche. Sapere come funziona ti aiuta a scegliere.',
+  q:['Cosa vuol dire “fast fashion”?',['Moda veloce ed economica','Moda di lusso'],0,'È la moda prodotta in fretta e in grandi quantità, a prezzi bassi.'],
+  fact:'Secondo il WWF, per fare una maglietta di cotone servono circa 2.700 litri d’acqua.',w:['Fast fashion','Sostenibilità']},
+ {k:'Sport',art:'sport',sky:['#7fc8f0','#d8f0ff'],t:'Calciomercato',h:'come funziona?',s:'Perché un calciatore può costare più di 100 milioni? Te lo spieghiamo.',min:'0:53',
+  easy:'Quando una squadra vuole un giocatore che ha un contratto con un’altra squadra, deve pagare quella squadra per “liberarlo”. È il trasferimento.',
+  how:'Il prezzo dipende da età, talento, quanti anni di contratto restano e da quanto una squadra guadagna: diritti TV, sponsor, biglietti e magliette. Le squadre si accordano tra loro e il giocatore deve dire sì.',
+  why:'In Europa ci sono regole (il “fair play finanziario” della UEFA) che limitano quanto una squadra può spendere rispetto a quanto incassa.',
+  q:['Chi incassa i soldi di un trasferimento?',['La squadra che vende','Il calciatore'],0,'I soldi vanno alla squadra che cede il giocatore; il calciatore firma poi un nuovo contratto con il suo stipendio.'],
+  fact:'Il trasferimento più caro di sempre è quello di Neymar dal Barcellona al PSG nel 2017: 222 milioni di euro.',w:['Diritti TV','Sponsor']},
+ {k:'Trend',art:'trend',sky:['#2453b8','#6f95e8'],t:'Video virale',h:'perché?',s:'Non è fortuna: c’è un algoritmo che decide cosa vedi. Ecco come ragiona.',min:'0:45',
+  easy:'Un algoritmo è una serie di istruzioni che un computer segue. Sui social decide quali video mostrarti, in base a cosa guardi e cosa ti piace.',
+  how:'Se un video viene guardato fino alla fine, rivisto, commentato e condiviso, l’algoritmo lo mostra a sempre più persone. Così un video può arrivare a milioni di persone in poche ore e diventare un trend.',
+  why:'Sapere come funziona ti aiuta a capire perché vedi sempre certi contenuti. E a ricordare che quello che è virale non è per forza vero.',
+  q:['Chi decide quali video vedi nel feed?',['Un algoritmo','Un sorteggio'],0,'È un algoritmo, che usa quello che guardi e quello che ti piace.'],
+  fact:'La parola “meme” l’ha inventata il biologo Richard Dawkins nel 1976, molto prima dei social.',w:['Algoritmo','Influencer']},
+ {k:'Personaggi famosi',art:'star',sky:['#10213f','#2c4a8a'],t:'Influencer e pubblicità',h:'come riconoscerla?',s:'Quando un personaggio famoso parla di un prodotto, a volte è pagato. Deve dirtelo.',min:'0:46',
+  easy:'Molti personaggi famosi e influencer collaborano con dei marchi: ricevono soldi o regali per mostrare un prodotto. Questa è pubblicità.',
+  how:'In Italia le regole chiedono di dirlo in modo chiaro, per esempio scrivendo “pubblicità”, “#adv” o “sponsorizzato” nel post. Lo controlla l’AGCOM, l’autorità che vigila sulle comunicazioni.',
+  why:'Così sai se un consiglio è spontaneo o pagato, e puoi decidere con la tua testa.',
+  q:['Se un post è pagato da un marchio, l’influencer…',['Deve dirlo','Può non dirlo'],0,'Deve segnalarlo in modo chiaro, per esempio con #adv.'],
+  fact:'Esistono anche influencer virtuali: personaggi creati al computer, con milioni di follower.',w:['Influencer','Sponsor']},
+ {k:'Cinema',art:'cinema',sky:['#1b1b2e','#3a3a5c'],t:'Gli Oscar',h:'chi li decide?',s:'Non li vota il pubblico, ma più di 10.000 persone che lavorano nel cinema.',min:'0:50',
+  easy:'Gli Oscar sono i premi del cinema più famosi al mondo. Li assegna ogni anno l’Academy, un’associazione americana di professionisti del cinema.',
+  how:'Votano i membri dell’Academy: attori, registi, montatori, musicisti e altri. Prima scelgono i candidati per ogni categoria (le “nomination”), poi votano i vincitori.',
+  why:'Vincere un Oscar può far tornare un film nei cinema e farlo vedere a milioni di persone in più.',
+  q:['Chi vota gli Oscar?',['I membri dell’Academy','Il pubblico online'],0,'Votano i membri dell’Academy, che lavorano nel cinema.'],
+  fact:'La prima cerimonia degli Oscar, nel 1929, è durata circa 15 minuti.',w:['Box office']},
+ {k:'Moda',art:'fashion',sky:['#f5b800','#ffe38a'],t:'Fashion Week',h:'cos’è?',s:'Le sfilate dove nascono le tendenze che poi trovi nei negozi. E Milano è una delle capitali.',min:'0:44',
+  easy:'Le settimane della moda sono eventi in cui gli stilisti presentano le nuove collezioni con le sfilate.',
+  how:'Le più importanti sono quattro: New York, Londra, Milano e Parigi. A febbraio e marzo si vedono i vestiti per l’autunno-inverno; a settembre e ottobre quelli per la primavera-estate dell’anno dopo.',
+  why:'Molte tendenze nascono qui e arrivano nei negozi, e sui social, nei mesi successivi.',
+  q:['A una sfilata di settembre vedi i vestiti per…',['La primavera-estate dopo','L’inverno di quest’anno'],0,'Si presentano sempre le collezioni della stagione successiva.'],
+  fact:'New York, Londra, Milano e Parigi sono chiamate le “big four” della moda.',w:['Sostenibilità']},
+ {k:'Sport',art:'sport',sky:['#bfe1f7','#ffffff'],t:'Le Olimpiadi',h:'chi sceglie la città?',s:'Una città si candida anni prima. Poi decide il Comitato Olimpico Internazionale.',min:'0:47',
+  easy:'Le Olimpiadi si fanno ogni 4 anni, sia quelle estive sia quelle invernali, ogni volta in una città diversa.',
+  how:'Le città (con il loro Paese) presentano un progetto: impianti, trasporti, costi. Il CIO, il Comitato Olimpico Internazionale, li valuta e sceglie, di solito molti anni prima dei Giochi.',
+  why:'Ospitare le Olimpiadi porta turisti e nuovi impianti, ma costa molto. Per questo in alcune città si discute se convenga candidarsi.',
+  q:['Chi sceglie la città delle Olimpiadi?',['Il CIO','L’ONU'],0,'Lo sceglie il Comitato Olimpico Internazionale (CIO).'],
+  fact:'Le Olimpiadi invernali del 2026 si sono svolte in Italia, tra Milano e Cortina.',w:['CIO','Sponsor']},
+ {k:'Cinema',art:'cinema',sky:['#0f2a5c','#2453b8'],t:'Il Leone d’oro',h:'cos’è?',s:'Il premio della Mostra del Cinema di Venezia, il festival di cinema più antico del mondo.',min:'0:42',
+  easy:'Ogni anno, tra fine agosto e inizio settembre, a Venezia si tiene la Mostra internazionale d’arte cinematografica. Il premio più importante è il Leone d’oro.',
+  how:'Una giuria di registi, attori e altri esperti guarda i film in gara e sceglie i vincitori. Oltre al Leone d’oro ci sono premi per la regia, gli attori e le attrici.',
+  why:'Molti film presentati a Venezia arrivano poi nei cinema e, a volte, anche agli Oscar.',
+  q:['Il Leone d’oro si vince a…',['Venezia','Cannes'],0,'È il premio della Mostra del Cinema di Venezia.'],
+  fact:'La prima edizione della Mostra del Cinema di Venezia si è tenuta nel 1932.',w:['Box office']}
+];
+const order=[0,8,1,9,2,10,3,11,4,12,5,13,6,14,7,15];
+// notizia vera mostrata in primo piano: [titolo, parte evidenziata, cosa è successo, quando, fonte, link]
+const NF=[
+ ['Manovra e condono:','ritirato l’emendamento','In commissione Bilancio alla Camera le opposizioni hanno bloccato i lavori e minacciato l’ostruzionismo contro un emendamento che riapriva il condono edilizio del 2003. La maggioranza lo ha ritirato. Le opposizioni rivendicano il risultato; la maggioranza parla di normale lavoro sugli emendamenti.','18 dic','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/12/18/condono-politica-edilizio-opposizioni-manovra-berlusconi-ostruzionismo-notizie/8607233/'],
+ ['Legge di bilancio 2027:','corsa contro il tempo','Dopo il voto finale della Camera, atteso per oggi, il testo passa al Senato. Deve essere approvato entro il 31 dicembre, altrimenti scatta l’esercizio provvisorio. Il voto del Senato è previsto tra il 27 e il 29 dicembre.','22 dic','Open','https://www.open.online/2026/12/21/manovra-2027-fiducia-governo-camera-voto-finale/'],
+ ['Legge elettorale:','si torna alla Camera','Il Senato ha approvato la riforma della legge elettorale con una modifica: più firme per le liste che non hanno parlamentari. Per questo il testo deve tornare alla Camera per un nuovo voto (la “terza lettura”).','settembre','Carteinregola','https://www.carteinregola.it/la-riforma-elettorale-approvata-al-senato-con-modifiche-ora-torna-alla-camera/'],
+ ['Spread:','fermo a 101 punti','Lo spread tra BTP italiani e Bund tedeschi apre la giornata a 101 punti, come ieri. Il rendimento del BTP a 10 anni, cioè l’interesse che paga lo Stato, è al 4,21%.','22 dic','ANSA','https://www.ansa.it/sito/notizie/topnews/2026/12/22/lo-spread-tra-btp-e-bund-apre-piatto-a-101-punti-base_ab245f16-49b1-4e9f-b560-0a46544b4203.html'],
+ ['Mattarella firma,','ma scrive alle Camere','Il Presidente della Repubblica ha promulgato la legge sulla protezione civile. Insieme alla firma ha mandato una lettera a Parlamento e governo: chiede di rivedere le norme che rendono non punibili alcuni reati.','12 nov','Quirinale','https://www.quirinale.it/it/notizie/mattarella-promulga-legge-recante-disposizioni-materia-protezione-civile-invia-lettera-presidenti-camere-presidente-consiglio-ministri'],
+ ['Fiducia sulla manovra:','216 sì alla Camera','Il governo ha messo la fiducia sulla legge di bilancio: 216 deputati hanno votato sì, 134 no, 4 si sono astenuti. Mettere la fiducia vuol dire che, se il voto va male, il governo cade.','21 dic','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/'],
+ ['Referendum sulla caccia:','firme online','È partita la raccolta firme per due referendum abrogativi sulle regole della caccia. Si firma sulla piattaforma del Ministero della Giustizia. Servono 500.000 firme, poi la Corte costituzionale decide se si può votare.','luglio','Targatocn','https://www.targatocn.it/2026/07/23/leggi-notizia/argomenti/politica/articolo/referendum-sulla-caccia-al-via-la-raccolta-firme-due-quesiti-per-chiedere-nuove-regole.html'],
+ ['Sì di Strasburgo','all’accordo UE-Indonesia','Il Parlamento europeo ha approvato l’accordo commerciale con l’Indonesia: niente dazi sul 98,5% dei prodotti e tutela per 38 prodotti tipici italiani (DOP e IGP). Ora tocca al Consiglio dell’UE. L’obiettivo è farlo partire dal 1° gennaio 2027.','16 dic','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
+ ['Francia:','stop alla pubblicità della moda ultra low cost','Una nuova legge francese colpisce l’“ultra fast fashion”: i marchi che mettono online migliaia di capi nuovi ogni giorno. Prevede penalità economiche e il divieto di pubblicità, anche tramite influencer. La Commissione europea ha espresso dubbi su questa parte.','dal 1° gen','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/08/02/ultra-fast-fashion-francia-shein-temu-notizie/8466146/'],
+ ['Calciomercato:','si parte il 28 dicembre','Il mercato invernale di Serie A apre prima del solito: dal 28 dicembre al 1° febbraio alle 20. L’anticipo permette ai club di inserire nel bilancio del 2026 gli affari chiusi entro il 31 dicembre.','22 dic','Sky Sport','https://sport.sky.it/calciomercato/2026/12/22/calciomercato-serie-a-2027-quando-inizia-data'],
+ ['Vlogmas:','un video al giorno fino a Natale','Su TikTok uno dei trend di dicembre è il “Vlogmas”: dal 1° dicembre molti creator pubblicano ogni giorno un video-diario della loro vita prima di Natale. Vanno forte anche i video riassunto del 2026.','dicembre','Epidemic Sound','https://www.epidemicsound.com/blog/latest-tiktok-trends/'],
+ ['Influencer e #adv:','il Consiglio di Stato decide','Secondo il Consiglio di Stato, un post pagato da un marchio ma presentato come esperienza personale è pubblicità occulta. Con le regole AGCOM, gli influencer più seguiti rischiano multe fino a 250.000 euro.','2026','Giammatteo Studio Legale','https://www.giammatteo.it/news/elenco-agcom-influencer-punto-2026'],
+ ['Oscar 2027:','l’Italia punta su “L’Estranea”','È il film di Paolo Strippoli scelto per rappresentare l’Italia nella categoria film internazionale, tra 21 titoli italiani in corsa. Le nomination ufficiali arrivano il 21 gennaio 2027, la cerimonia il 14 marzo.','settembre','Sky TG24','https://tg24.sky.it/spettacolo/cinema/2026/09/16/oscar-2027-film-italiani'],
+ ['Milano Moda Uomo:','dal 15 al 19 gennaio','Tornano le sfilate di moda maschile a Milano, con le collezioni per l’autunno-inverno 2027. In calendario ci sono 80 appuntamenti, tra cui 19 sfilate dal vivo.','gennaio','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
+ ['Milano Cortina:','cosa resta dopo i Giochi','L’arena di Santa Giulia, costruita per le Olimpiadi, è diventata l’Unipol Dome, per concerti e spettacoli. L’ex Villaggio Olimpico di Porta Romana è l’eredità più visibile. Su altri impianti si discute ancora.','2026','Spazio Pontaccio','https://www.spaziopontaccio.it/milano-cortina-2026-cosa-resta-a-milano/'],
+ ['Leone d’oro 2026:','vince “Woman Unknown”','Alla Mostra di Venezia ha vinto il film della regista danese May el-Toukhy, l’unica donna in gara. La protagonista, Mathilde Arcel, ha vinto anche la Coppa Volpi come miglior attrice.','12 set','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']
+];
+posts.forEach((p,i)=>{[p.nt,p.nh,p.ns,p.ago,p.src,p.url]=NF[i]});
+
+const glos=[
+ ['Astensionismo','Quando le persone scelgono di non andare a votare. In Italia alle elezioni politiche del 2022 ha votato circa il 64% degli elettori.'],
+ ['BCE','Banca centrale europea. Decide quanto costa prendere soldi in prestito nei Paesi che usano l’euro, per tenere stabili i prezzi.'],
+ ['Bicameralismo','Quando il Parlamento ha due Camere. In Italia hanno gli stessi poteri e devono approvare lo stesso testo.'],
+ ['Coalizione','Un gruppo di partiti che si alleano per le elezioni o per governare insieme.'],
+ ['Consultazioni','Gli incontri del Presidente della Repubblica con i partiti per capire chi può formare un governo.'],
+ ['Crisi di governo','Quando il governo perde l’appoggio del Parlamento o il Presidente del Consiglio si dimette.'],
+ ['Debito pubblico','Tutti i soldi che lo Stato si è fatto prestare e deve restituire, con gli interessi.'],
+ ['Decreto legge','Una legge che il governo può fare da solo, solo in casi urgenti. Vale subito, ma il Parlamento deve confermarla entro 60 giorni.'],
+ ['Emendamento','Una proposta di modifica a un testo di legge mentre il Parlamento lo discute.'],
+ ['Fiducia','Il voto con cui il Parlamento dice “sosteniamo questo governo”. Senza fiducia il governo non può restare.'],
+ ['Inflazione','Quando i prezzi salgono. Con gli stessi soldi compri meno cose.'],
+ ['Legge di bilancio','La legge che ogni anno decide quanto lo Stato incassa e quanto spende. Va approvata entro il 31 dicembre.'],
+ ['Legge elettorale','Le regole che trasformano i voti in posti (seggi) in Parlamento.'],
+ ['Maggioranza','I partiti che sostengono il governo e hanno più della metà dei posti in Parlamento.'],
+ ['Mozione di sfiducia','Un voto del Parlamento per togliere la fiducia al governo o a un ministro.'],
+ ['NATO','Un’alleanza militare tra Paesi europei e del Nord America, nata nel 1949. Se un Paese membro viene attaccato, gli altri si impegnano a difenderlo.'],
+ ['ONU','Organizzazione delle Nazioni Unite. Riunisce quasi tutti gli Stati del mondo per lavorare alla pace e alla collaborazione.'],
+ ['Opposizione','I partiti in Parlamento che non sostengono il governo. Lo controllano e propongono altre idee.'],
+ ['PIL','Prodotto interno lordo: il valore di tutto quello che un Paese produce in un anno. Serve a capire se l’economia cresce.'],
+ ['Populismo','Un modo di fare politica che mette “il popolo” contro “le élite”, spesso con messaggi molto semplici. La parola viene usata per partiti di schieramenti diversi.'],
+ ['Quorum','Il numero minimo di persone che devono votare perché un voto sia valido.'],
+ ['Rimpasto','Quando il Presidente del Consiglio cambia alcuni ministri senza far cadere il governo.'],
+ ['Sanzioni','Misure con cui uno o più Paesi fanno pressione su un altro Stato, per esempio bloccando alcuni scambi commerciali.'],
+ ['Sovranità','Il potere di uno Stato di decidere da solo. Nell’Unione europea alcune decisioni sono prese insieme agli altri Paesi.'],
+ ['Spread','La differenza tra gli interessi che paga l’Italia e quelli che paga la Germania quando si fanno prestare soldi.'],
+ ['Algoritmo','Una serie di istruzioni che un computer segue. Sui social decide quali contenuti mostrarti.'],
+ ['Box office','I soldi incassati da un film con i biglietti venduti al cinema.'],
+ ['CIO','Comitato Olimpico Internazionale: l’organizzazione che guida le Olimpiadi e sceglie dove si svolgono.'],
+ ['Diritti TV','I soldi che le televisioni e le piattaforme pagano per trasmettere le partite o altri eventi.'],
+ ['Fast fashion','Moda prodotta molto in fretta e in grandi quantità, a prezzi bassi, seguendo le tendenze del momento.'],
+ ['Influencer','Una persona che, grazie ai social, ha molti follower e può influenzare le loro opinioni e i loro acquisti.'],
+ ['Sostenibilità','Fare le cose senza consumare più risorse di quelle che la natura riesce a rigenerare, pensando anche al futuro.'],
+ ['Sponsor','Un’azienda che dà soldi a una squadra, un evento o una persona in cambio di pubblicità.']
+].sort((a,b)=>a[0].localeCompare(b[0],'it'));
+
+const cats=['Tutti','Politica','Economia','Ambiente','Diritti','Sport','Cultura'];
+// notizie vere: [titolo, spiegazione semplice, categoria, data, fonte, link]
+const news={
+ IT:{n:'Italia',items:[
+  ['Legge di bilancio: oggi il voto finale della Camera','Poi il testo passa al Senato, che deve approvarlo entro il 31 dicembre.','Politica','22 dic','Open','https://www.open.online/2026/12/21/manovra-2027-fiducia-governo-camera-voto-finale/'],
+  ['Spread fermo a 101 punti','La differenza tra gli interessi pagati da Italia e Germania resta stabile.','Economia','22 dic','ANSA','https://www.ansa.it/sito/notizie/topnews/2026/12/22/lo-spread-tra-btp-e-bund-apre-piatto-a-101-punti-base_ab245f16-49b1-4e9f-b560-0a46544b4203.html']]},
+ FR:{n:'Francia',items:[
+  ['Il ministro degli Esteri entra per poco a Gaza','È entrato nella Striscia per aiutare a consegnare aiuti umanitari.','Politica','22 dic','Euronews','https://www.euronews.com/video/2026/12/22/latest-news-bulletin-december-22nd-2026-morning'],
+  ['Moda ultra low cost: stop alla pubblicità','Una nuova legge vieta la pubblicità dell’“ultra fast fashion”, anche tramite influencer.','Ambiente','2026','Il Fatto Quotidiano','https://www.ilfattoquotidiano.it/2026/08/02/ultra-fast-fashion-francia-shein-temu-notizie/8466146/']]},
+ DE:{n:'Germania',items:[
+  ['Nuovi missili per la difesa aerea dell’Ucraina','Il ministero della Difesa tedesco ha annunciato l’invio di altri missili dopo un attacco russo su Kyiv.','Politica','dicembre','Tgcom24','https://www.tgcom24.mediaset.it/mondo/guerra-russia-ucraina-ultime-notizie-3-dicembre_119688806-202602k.shtml']]},
+ ES:{n:'Spagna',items:[
+  ['La tempesta Diane colpisce le coste','Onde altissime e vento forte in diverse zone del Paese.','Ambiente','22 dic','Euronews','https://www.euronews.com/video/2026/12/22/latest-news-bulletin-december-22nd-2026-morning']]},
+ GB:{n:'Regno Unito',items:[
+  ['Nuovi piani di difesa','Le forze armate hanno preparato piani per difendere il Paese e la NATO in caso di attacco russo.','Politica','18 dic','Sky TG24','https://tg24.sky.it/mondo/2026/12/18/guerra-ucraina-russia-ultime-notizie-diretta']]},
+ UA:{n:'Ucraina',items:[
+  ['Operazione contro il ponte di Kerch','Secondo l’esercito ucraino, un’operazione notturna ha fermato i treni verso la Crimea.','Politica','21 dic','US News','https://www.usnews.com/news/world']]},
+ RU:{n:'Russia',items:[
+  ['Gas: via libera a un nuovo giacimento nell’Artico','Il presidente Putin ha approvato l’inizio della produzione in un enorme giacimento.','Economia','21 dic','US News','https://www.usnews.com/news/world']]},
+ RS:{n:'Serbia',items:[
+  ['Esplosione in una fabbrica di munizioni','L’UE si dice “profondamente preoccupata” per le notizie di un coinvolgimento russo.','Politica','22 dic','Euronews','https://www.euronews.com/video/2026/12/22/latest-news-bulletin-december-22nd-2026-morning']]},
+ GR:{n:'Grecia',items:[
+  ['Attacco informatico ai servizi pubblici','Il governo ha spento per ore i servizi online dello Stato dopo uno degli attacchi più gravi della sua storia.','Diritti','dicembre','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/radar-settimanale-915-dicembre-2026']]},
+ PL:{n:'Polonia',items:[
+  ['Il premier Tusk in Cina','Firmati accordi su batterie e robotica.','Economia','dicembre','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/geopolitical-radar-10-dicembre-2026']]},
+ TR:{n:'Turchia',items:[
+  ['Accordo sulla difesa con l’Egitto','I due Paesi collaboreranno nell’industria militare, anche se restano in disaccordo su Libia, Cipro e Grecia.','Politica','17 dic','Agenparl','https://agenparl.eu/2026/12/17/egitto-turchia-cooperazione-militare-industria-difesa/']]},
+ EG:{n:'Egitto',items:[
+  ['Accordo sulla difesa con la Turchia','Una nuova tabella di marcia per collaborare nell’industria militare.','Politica','17 dic','Agenparl','https://agenparl.eu/2026/12/17/egitto-turchia-cooperazione-militare-industria-difesa/']]},
+ IL:{n:'Israele',items:[
+  ['Nuovo governo, proteste in piazza','Il Parlamento (la Knesset) ha confermato Gadi Eisenkot primo ministro. Nelle proteste contro il nuovo governo 43 agenti sono rimasti feriti e 45 persone sono state arrestate.','Politica','21 dic','The Times of Israel','https://www.timesofisrael.com/liveblog-december-21-2026/']]},
+ IR:{n:'Iran',items:[
+  ['Stretto di Hormuz: colpite diverse petroliere','Nella guerra iniziata a febbraio, a metà dicembre sono aumentati gli attacchi alle navi che trasportano petrolio.','Economia','17 dic','FDD','https://www.fdd.org/overnight-brief/december-17-2026/']]},
+ SA:{n:'Arabia Saudita',items:[
+  ['Attacco al porto di Jazan','Un attacco degli Houthi dello Yemen ha ucciso un lavoratore e ne ha feriti due.','Politica','21 dic','FDD','https://www.fdd.org/overnight-brief/december-21-2026/']]},
+ US:{n:'Stati Uniti',items:[
+  ['Chip: la Camera vota sulle esportazioni','In votazione una legge per controllare l’export di chip avanzati. Al Senato bloccata la legge sulla difesa.','Economia','21 dic','US News','https://www.usnews.com/news/world']]},
+ MX:{n:'Messico',items:[
+  ['Restituiti 7.000 ettari al popolo yaqui','Le terre tornano a una comunità indigena del nord del Paese.','Diritti','21 dic','Infobae','https://infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0800-gmt'],
+  ['Fondi antidroga: gli USA chiedono di più','Washington vuole trattenere fino al 50% degli aiuti se il Messico non rispetta gli impegni contro il narcotraffico.','Politica','21 dic','Infobae','https://infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0800-gmt']]},
+ AR:{n:'Argentina',items:[
+  ['Sciopero di 4 ore dei sindacati','La CGT, il sindacato più grande, protesta contro la politica economica del governo Milei.','Economia','21 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0200-gmt/'],
+  ['Maradona: attesa la sentenza','Il tribunale decide su sei medici e infermieri accusati per la sua morte.','Sport','22 dic','Infobae','https://www.infobae.com/america/agencias/2026/12/21/lunes-21-de-diciembre-de-2026-0200-gmt/']]},
+ CN:{n:'Cina',items:[
+  ['Crescita al 4,5%','La Banca Mondiale ha alzato la stima di crescita dell’economia cinese per il 2026, grazie alle esportazioni.','Economia','21 dic','Geopolitical Briefings','https://geopoliticalbriefings.substack.com/p/geopolitical-radar-21-dicembre-2026'],
+  ['Stretta sui “micro-drama”','Il governo vuole limitare le serie brevissime da guardare sul telefono.','Cultura','dicembre','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
+ ID:{n:'Indonesia',items:[
+  ['Accordo commerciale con l’UE','Il Parlamento europeo ha approvato l’accordo: niente dazi sul 98,5% dei prodotti.','Economia','16 dic','Sbircia la Notizia','https://www.sbircialanotizia.it/articoli/2026/12/21/ue-indonesia-cepa-dazi-nichel-r6t2m/'],
+  ['Scontri in Papua','Le violenze hanno fatto 62 morti e circa 11.000 persone hanno lasciato le loro case.','Diritti','dicembre','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
+ KR:{n:'Corea del Sud',items:[
+  ['Arriva l’intelligenza artificiale pubblica','Dal 15 dicembre il governo offre un servizio di IA gratuito ai cittadini.','Cultura','15 dic','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
+ JP:{n:'Giappone',items:[
+  ['Terre rare dal fondo del mare','Il Paese studia come estrarre al largo delle sue coste questi metalli usati nell’elettronica.','Economia','3 dic','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
+ IN:{n:'India',items:[
+  ['El Niño e la corsa all’energia','Il fenomeno climatico mostra i ritardi del Paese nei sistemi per immagazzinare energia.','Ambiente','dicembre','AsiaNews','https://www.asianews.it/en/category/asia-today']]},
+ BD:{n:'Bangladesh',items:[
+  ['Scontri per il ritorno di Hasina','Tensioni nel Paese per il ritorno dell’ex prima ministra Sheikh Hasina.','Politica','21 dic','US News','https://www.usnews.com/news/world']]},
+ NG:{n:'Nigeria',items:[
+  ['Firmato il bilancio dello Stato','Il presidente Tinubu ha firmato la legge di spesa: 66.450 miliardi di naira fino a marzo 2027.','Economia','22 dic','allAfrica','https://allafrica.com/stories/202612220127.html']]},
+ KE:{n:'Kenya',items:[
+  ['Focolaio di antrace','Cinque persone sono morte dopo aver mangiato carne di un ippopotamo malato; oltre 20 sono in ospedale.','Diritti','dicembre','allAfrica','https://allafrica.com/stories/202612220127.html']]},
+ SS:{n:'Sud Sudan',items:[
+  ['Allarme fame','Circa 7,3 milioni di persone, quasi metà della popolazione, rischiano la fame tra dicembre e marzo.','Diritti','dicembre','allAfrica','https://allafrica.com/stories/202612220127.html']]},
+ ZA:{n:'Sudafrica',items:[
+  ['Cricket: vince l’Inghilterra','Nella prima partita della serie l’Inghilterra batte il Sudafrica di 218 punti.','Sport','dicembre','allAfrica','https://allafrica.com/stories/202612220127.html']]},
+ AU:{n:'Australia',items:[
+  ['Cricket: storica sconfitta con la Nuova Zelanda','Ad Adelaide la Nuova Zelanda vince in Australia per la prima volta dopo 15 anni.','Sport','21 dic','France 24','https://www.france24.com/en/live-news/20261222-i-m-a-bit-broken-nz-greats-in-tears-after-long-awaited-win-in-australia']]},
+ NZ:{n:'Nuova Zelanda',items:[
+  ['Vittoria storica nel cricket','Prima vittoria in Australia dopo 15 anni: la squadra è avanti 1-0 nella serie.','Sport','21 dic','France 24','https://www.france24.com/en/live-news/20261222-i-m-a-bit-broken-nz-greats-in-tears-after-long-awaited-win-in-australia']]}
+};
+const cities=[
+ {n:'Milano',c:[45.46,9.19],items:[
+  ['Milano Moda Uomo dal 15 al 19 gennaio','80 appuntamenti, tra cui 19 sfilate dal vivo.','Cultura','gennaio','QuiFinanza','https://quifinanza.it/lifestyle/milano-fashion-week-uomo-calendario-sfilate-gennaio-2027/1028144/'],
+  ['Dopo le Olimpiadi nasce l’Unipol Dome','L’arena di Santa Giulia ora ospita concerti e spettacoli.','Sport','2026','Spazio Pontaccio','https://www.spaziopontaccio.it/milano-cortina-2026-cosa-resta-a-milano/']]},
+ {n:'Roma',c:[41.9,12.5],items:[
+  ['Manovra: fiducia alla Camera','216 sì, 134 no e 4 astenuti. Oggi il voto finale.','Politica','21 dic','QuiFinanza','https://quifinanza.it/economia/manovra-2027-voto-fiducia-camera-diretta/1028870/']]},
+ {n:'Cortina',c:[46.54,12.14],items:[
+  ['Gli impianti dopo i Giochi','Lo Stadio del ghiaccio torna alla vita sportiva della città; su altri impianti si discute ancora.','Sport','2026','Virgilio Sport','https://sport.virgilio.it/milano-cortina-2026-olimpiadi-eredita-legacy-giochi-925535']]},
+ {n:'Venezia',c:[45.44,12.33],items:[
+  ['Leone d’oro a “Woman Unknown”','Ha vinto il film di May el-Toukhy, l’unica regista donna in gara.','Cultura','12 set','Today','https://www.today.it/vision/cinema/vincitore-leone-d-oro-festival-venezia-2026.html']]}
+];
+
+/* ---------- icone ---------- */
+const I={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ book:'<path d="M4 4h11a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h7M8 13h5"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+ heart:'<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+ save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ word:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ sound:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>'
+};
+const ic=(n,s=24,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- illustrazioni ---------- */
+function art(p,i){
+ const g=`g${i}`,[a,b]=p.sky;
+ const crowd=Array.from({length:22},(_,j)=>{const x=j*19+((j*37)%11),y=560+((j*53)%30),c=['#10213f','#2a3b5e','#3d4f75','#1b2b4b'][j%4];return `<circle cx="${x}" cy="${y-40}" r="15" fill="${c}"/><rect x="${x-18}" y="${y-26}" width="36" height="90" rx="16" fill="${c}"/>`}).join('');
+ let mid='';
+ if(p.art==='pal'){
+  const cols=Array.from({length:8},(_,j)=>`<rect x="${95+j*30}" y="300" width="14" height="170" fill="#f3ead8"/><rect x="${109+j*30}" y="300" width="5" height="170" fill="#d8c9ab"/>`).join('');
+  mid=`<rect x="40" y="250" width="340" height="250" fill="#e7dcc4"/><rect x="40" y="250" width="340" height="20" fill="#d3c4a4"/>
+   <path d="M70 250 L210 175 L350 250z" fill="#efe5cf"/><path d="M210 175 L350 250 H300z" fill="#d8c9ab"/>
+   <rect x="80" y="285" width="260" height="14" fill="#d3c4a4"/>${cols}
+   <rect x="0" y="300" width="60" height="200" fill="#d9ccb0"/><rect x="360" y="290" width="70" height="210" fill="#d3c4a4"/>
+   <rect x="196" y="140" width="28" height="40" fill="#efe5cf"/><path d="M210 112v28" stroke="#6b5a3a" stroke-width="3"/><path d="M210 112h22l-5 7 5 7h-22" fill="#f5b800"/>`;
+ }else if(p.art==='eco'){
+  const bars=[120,170,150,220,260,240,310].map((h,j)=>`<rect x="${60+j*44}" y="${470-h}" width="30" height="${h}" rx="5" fill="${j===6?'#f5b800':'#ffffff'}" opacity="${j===6?1:.85}"/>`).join('');
+  mid=`${bars}<path d="M60 380 L120 330 L170 350 L230 270 L280 240 L330 200 L380 160" fill="none" stroke="#f5b800" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="345" cy="110" r="44" fill="#f5b800"/><circle cx="345" cy="110" r="32" fill="none" stroke="#c48f00" stroke-width="4"/><text x="345" y="124" font-family="Inter,sans-serif" font-size="38" font-weight="800" text-anchor="middle" fill="#7a5800">€</text>`;
+ }else if(p.art==='eu'){
+  const st=Array.from({length:12},(_,j)=>{const t=j/12*Math.PI*2,x=210+Math.cos(t)*110,y=250+Math.sin(t)*110;return `<path transform="translate(${x} ${y})" d="M0-13 3.8-4.1 13.4-4.1 5.8 1.6 8.6 10.9 0 5.3-8.6 10.9-5.8 1.6-13.4-4.1-3.8-4.1z" fill="#f5b800"/>`}).join('');
+  mid=`${st}<rect x="120" y="420" width="180" height="80" rx="6" fill="#ffffff22"/>`;
+ }else if(p.art==='fashion'){
+  mid=`<rect x="0" y="420" width="420" height="180" fill="#ffffff" opacity=".5"/>
+   <path d="M210 95a16 16 0 1 1 16 16c-10 0-16 6-16 14v12" fill="none" stroke="#10213f" stroke-width="6" stroke-linecap="round"/>
+   <path d="M95 215 L210 137 L325 215z" fill="none" stroke="#10213f" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M165 205h90l22 55-26 12 52 200H117l52-200-26-12z" fill="#2453b8"/>
+   <path d="M165 205h90l-8 38h-74z" fill="#1d4296"/><path d="M210 243v229" stroke="#1d4296" stroke-width="3"/>
+   <path d="M117 472h186l-6-20H123z" fill="#f5b800"/>
+   <circle cx="70" cy="150" r="10" fill="#ff7aa8"/><circle cx="355" cy="320" r="14" fill="#f5b800"/><circle cx="62" cy="380" r="7" fill="#2453b8"/>`;
+ }else if(p.art==='sport'){
+  const stripes=Array.from({length:6},(_,j)=>`<rect x="0" y="${330+j*45}" width="420" height="45" fill="${j%2?'#3f9a5c':'#47a865'}"/>`).join('');
+  mid=`<path d="M0 330 Q210 260 420 330 V330 H0z" fill="#d5dbe5"/><rect y="290" width="420" height="40" fill="#e9edf3"/>
+   ${stripes}<ellipse cx="210" cy="470" rx="120" ry="40" fill="none" stroke="#fff" stroke-width="5"/><path d="M0 470h420" stroke="#fff" stroke-width="5"/>
+   <rect x="160" y="300" width="100" height="40" fill="none" stroke="#fff" stroke-width="5"/>
+   <g transform="translate(-30 -120)"><ellipse cx="300" cy="560" rx="50" ry="10" fill="#0003"/>
+   <circle cx="300" cy="510" r="48" fill="#fff"/><path d="M300 490l17 12-6 20h-22l-6-20z" fill="#10213f"/><path d="M300 490v-28M317 502l26-8M311 522l16 22M289 522l-16 22M283 502l-26-8" stroke="#10213f" stroke-width="3"/></g>`;
+ }else if(p.art==='trend'){
+  mid=`<circle cx="80" cy="140" r="34" fill="#ffffff22"/><circle cx="350" cy="420" r="60" fill="#ffffff18"/>
+   <rect x="130" y="110" width="160" height="320" rx="26" fill="#10213f"/><rect x="140" y="124" width="140" height="292" rx="18" fill="#f5b800"/>
+   <text x="210" y="290" font-family="Inter,sans-serif" font-size="76" font-weight="800" text-anchor="middle" fill="#10213f">#</text>
+   <path d="M196 340l30 16-30 16z" fill="#10213f"/>
+   <g fill="#ff4f7e"><path transform="translate(330 170)" d="M0 14s-16-10-20-20a11 11 0 0 1 20-7 11 11 0 0 1 20 7c-4 10-20 20-20 20z"/><path transform="translate(80 300) scale(.7)" d="M0 14s-16-10-20-20a11 11 0 0 1 20-7 11 11 0 0 1 20 7c-4 10-20 20-20 20z"/></g>
+   <rect x="300" y="250" width="86" height="34" rx="17" fill="#fff"/><text x="343" y="273" font-family="Inter,sans-serif" font-size="16" font-weight="800" text-anchor="middle" fill="#2453b8">+1M</text>`;
+ }else if(p.art==='star'){
+  const st=[[70,90,10],[340,70,14],[110,200,7],[360,210,9],[250,120,6]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) scale(${r/13})" d="M0-13 3.8-4.1 13.4-4.1 5.8 1.6 8.6 10.9 0 5.3-8.6 10.9-5.8 1.6-13.4-4.1-3.8-4.1z" fill="#f5b800"/>`).join('');
+  mid=`${st}<path d="M60 0 L190 600 H0 V0z" fill="#ffffff10"/><path d="M360 0 L230 600 H420 V0z" fill="#ffffff10"/>
+   <path d="M170 600 L195 300 H225 L250 600z" fill="#c8323c"/><path d="M195 300 H225 L228 330 H192z" fill="#a8242e"/>
+   <rect x="20" y="420" width="120" height="70" fill="#ffffff14"/><rect x="280" y="420" width="120" height="70" fill="#ffffff14"/>
+   <circle cx="210" cy="250" r="22" fill="#f5d0b0"/><path d="M186 300c0-30 10-40 24-40s24 10 24 40l6 120h-60z" fill="#f5b800"/>`;
+ }else if(p.art==='cinema'){
+  const holes=Array.from({length:9},(_,j)=>`<rect x="${8+j*48}" y="472" width="26" height="14" rx="3" fill="#ffffff55"/><rect x="${8+j*48}" y="548" width="26" height="14" rx="3" fill="#ffffff55"/>`).join('');
+  mid=`<circle cx="320" cy="120" r="70" fill="#f5b800" opacity=".18"/>
+   <g transform="rotate(-6 210 300)"><rect x="95" y="250" width="230" height="160" rx="10" fill="#10213f"/><rect x="95" y="250" width="230" height="10" fill="#f5b800"/>
+   <path d="M110 300h200M110 340h140M110 375h170" stroke="#ffffff44" stroke-width="8" stroke-linecap="round"/></g>
+   <g transform="rotate(-22 95 230)"><rect x="95" y="196" width="230" height="44" rx="6" fill="#fff"/>${[0,1,2,3,4].map(j=>`<path d="M${110+j*44} 196 l26 0 -20 44 -26 0z" fill="#10213f"/>`).join('')}</g>
+   <rect x="0" y="460" width="420" height="110" fill="#000"/>${holes}<rect x="20" y="494" width="110" height="46" fill="#2453b8"/><rect x="150" y="494" width="110" height="46" fill="#f5b800"/><rect x="280" y="494" width="110" height="46" fill="#c8323c"/>`;
+ }else{
+  mid=`<rect x="120" y="230" width="190" height="230" rx="14" fill="#2453b8"/><rect x="120" y="230" width="190" height="28" rx="10" fill="#1d4296"/>
+   <rect x="175" y="238" width="80" height="10" rx="5" fill="#10213f"/>
+   <g transform="rotate(-8 215 200)"><rect x="170" y="140" width="90" height="120" rx="6" fill="#fff"/><path d="M190 190l15 15 30-35" fill="none" stroke="#2453b8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <text x="215" y="370" font-family="Inter,sans-serif" font-size="40" font-weight="800" text-anchor="middle" fill="#fff">SÌ · NO</text>`;
+ }
+ return `<svg class="art" viewBox="0 0 420 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="420" height="600" fill="url(#${g})"/>${mid}${['pal','eco','eu','vote'].includes(p.art)?`<rect y="495" width="420" height="105" fill="#bfae8c"/>${crowd}`:''}</svg>`;
+}
+
+/* ---------- stato ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let liked=load('polis-like',{}),saved=load('polis-save',{}),quiz=load('polis-quiz',{});
+let tab='feed',topic='Tutti',cat='Tutti';
+
+/* ---------- feed ---------- */
+const topics=['Tutti','Istituzioni','Economia','Europa','Voto','Moda','Sport','Trend','Personaggi famosi','Cinema'];
+function drawTopics(){$('topics').innerHTML=topics.map(t=>`<button class="pill" data-topic="${t}" aria-pressed="${t===topic}">${t==='Tutti'?'Oggi':t}</button>`).join('')}
+function drawFeed(){
+ const list=order.map(i=>[posts[i],i]).filter(([p])=>topic==='Tutti'||p.k===topic);
+ $('feed').innerHTML=list.map(([p,i],n)=>`
+<article class="post" data-i="${i}">
+ <div class="slide front">
+  <div class="pic">${art(p,i)}
+   <span class="time">${p.min}</span>
+   <div class="cap"><span class="tag">${p.k}</span><h2>${p.nt}<br><span class="hl">${p.nh}</span></h2></div>
+   <div class="side">
+    <button data-like="${i}" aria-pressed="${!!liked[i]}" aria-label="Mi piace">${ic('heart',24)}</button>
+    <button data-word="${esc(p.w[0])}" aria-label="Parola del post">${ic('word',22)}</button>
+    <button data-save="${i}" aria-pressed="${!!saved[i]}" aria-label="Salva">${ic('save',22)}</button>
+   </div>
+  </div>
+  <div class="under">
+   <div class="who">${logo(18)}<b>POLIS</b> · ${p.ago} · fonte: ${p.src}</div>
+   <p>${p.ns}</p>
+   <div class="swipe">Scorri a destra<br>per capire la notizia<button class="go" data-go="1" aria-label="Approfondisci">${ic('arrow',22,2.6)}</button></div>
+   <div class="dots">${list.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div>
+  </div>
+ </div>
+ <div class="slide detail">
+  <div class="bar"><button data-go="0" aria-label="Torna al post">${ic('back',24,2.4)}</button><h2>Approfondimento</h2><span style="width:44px"></span></div>
+  <div class="dbody">
+   <h2>${p.nt} ${p.nh}</h2><span class="hl">la notizia spiegata</span>
+   <div class="box"><h3>Cosa è successo</h3><p>${p.ns}</p><p style="font-size:13px;color:var(--dim);margin-top:8px">Fonte: <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">${p.src}</a> · ${p.ago}</p></div>
+   <div class="box" style="background:var(--blue2);border-color:var(--blue2)"><span class="lab">Per capire la notizia</span><h3 style="font-size:18px;color:var(--blue)">${p.t} ${p.h}</h3><p>${p.s}</p></div>
+   <div class="box"><h3>In parole semplici</h3><p>${p.easy}</p></div>
+   <div class="box"><h3>Come funziona</h3><p>${p.how}</p></div>
+   <div class="box"><h3>Perché ti riguarda</h3><p>${p.why}</p></div>
+   <div class="box"><span class="lab">Mettiti alla prova</span><h3>${p.q[0]}</h3>
+    <div class="ans">${p.q[1].map((o,j)=>`<button data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div>
+    <p class="fb" id="fb${i}"></p></div>
+   <div class="box"><button class="listen" data-say="${i}">${ic('sound',22)}<span>Ascolta la spiegazione (1 min)</span></button></div>
+   <div class="box fact">${ic('clock',30,1.8)}<div><h3>Lo sapevi?</h3><p>${p.fact}</p></div></div>
+   <div class="box"><h3>Parole da sapere</h3><div class="words">${p.w.map(w=>`<button class="word" data-word="${esc(w)}">${w}</button>`).join('')}</div></div>
+  </div>
+ </div>
+</article>`).join('');
+ list.forEach(([,i])=>{if(quiz[i]!=null)markQuiz(i,quiz[i])});
+ $('feed').scrollTop=0;
+}
+function logo(s){return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="M32 12a14 14 0 1 0 0 16" fill="none" stroke="#f5b800" stroke-width="7" stroke-linecap="round"/><path d="M27 17a7 7 0 1 0 0 6" fill="none" stroke="#2453b8" stroke-width="5" stroke-linecap="round"/></svg>`}
+function markQuiz(i,a){
+ const p=posts[i],ok=p.q[2];
+ document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{const j=+b.dataset.a;b.className=j===ok?'ok':(j===a?'no':'')});
+ const fb=$('fb'+i);if(fb){fb.textContent=(a===ok?'Giusto! ':'Non proprio. ')+p.q[3];fb.classList.add('on')}
+}
+let speaking=null;
+function say(i,btn){
+ const ss=window.speechSynthesis;
+ if(!ss){btn.querySelector('span').textContent='Audio non disponibile qui';return}
+ try{
+  if(speaking===i){ss.cancel();speaking=null;resetSay();return}
+  ss.cancel();resetSay();
+  const p=posts[i],u=new SpeechSynthesisUtterance(`${p.nt} ${p.nh}. ${p.ns} Per capire meglio: ${p.easy} ${p.how} ${p.why}`);
+  u.lang='it-IT';const v=ss.getVoices().find(v=>v.lang&&v.lang.startsWith('it'));if(v)u.voice=v;
+  u.onend=()=>{speaking=null;resetSay()};
+  speaking=i;btn.innerHTML=`${ic('stop',22)}<span>Ferma l’ascolto</span>`;
+  ss.speak(u);
+ }catch(e){btn.querySelector('span').textContent='Audio non disponibile qui'}
+}
+function resetSay(){document.querySelectorAll('[data-say]').forEach(b=>b.innerHTML=`${ic('sound',22)}<span>Ascolta la spiegazione (1 min)</span>`)}
+
+$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(!b)return;topic=b.dataset.topic;drawTopics();drawFeed();snap()});
+$('feed').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const post=b.closest('.post'),d=b.dataset;
+ if(d.go!=null)post.scrollTo({left:d.go*post.clientWidth,behavior:'smooth'});
+ else if(d.like){liked[d.like]=!liked[d.like];b.setAttribute('aria-pressed',liked[d.like]);store('polis-like',liked)}
+ else if(d.save){saved[d.save]=!saved[d.save];b.setAttribute('aria-pressed',saved[d.save]);store('polis-save',saved)}
+ else if(d.word)openWord(d.word);
+ else if(d.q!=null){quiz[d.q]=+d.a;store('polis-quiz',quiz);markQuiz(+d.q,+d.a)}
+ else if(d.say!=null)say(+d.say,b);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeSheet();closePop()}
+ if(tab!=='feed'||$('sheet').classList.contains('on')||/INPUT|BUTTON/.test(e.target.tagName)&&e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.target.tagName==='INPUT')return;
+ const f=$('feed'),ps=f.children,i=Math.round(f.scrollTop/f.clientHeight);if(!ps[i])return;
+ if(e.key==='ArrowDown'&&ps[i+1]){e.preventDefault();ps[i+1].scrollIntoView({behavior:'smooth'})}
+ if(e.key==='ArrowUp'&&i>0){e.preventDefault();ps[i-1].scrollIntoView({behavior:'smooth'})}
+ if(e.key==='ArrowRight'){e.preventDefault();ps[i].scrollTo({left:ps[i].clientWidth,behavior:'smooth'})}
+ if(e.key==='ArrowLeft'){e.preventDefault();ps[i].scrollTo({left:0,behavior:'smooth'})}
+});
+
+/* ---------- parole ---------- */
+function drawList(){
+ const q=$('q').value.trim().toLowerCase();
+ const rows=glos.filter(g=>!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q));
+ $('list').innerHTML=rows.length?rows.map(g=>`<li><button aria-expanded="false"><b>${g[0]}<i>+</i></b><span>${g[1]}</span></button></li>`).join(''):'<li class="empty">Nessuna parola trovata.</li>';
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'–':'+'});
+$('q').addEventListener('input',()=>{drawList();snap()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',glos.map(g=>({Parola:g[0],Significato:g[1]}))));
+function openWord(w){const g=glos.find(x=>x[0]===w);if(!g)return;$('sh-t').textContent=g[0];$('sh-d').textContent=g[1];$('sheet').classList.add('on');$('sh-x').focus()}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('sh-x').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+/* ---------- mappa ---------- */
+let map=null;
+$('cats').innerHTML=cats.map(c=>`<button class="pill sm" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+$('places').innerHTML=[...Object.values(news).map(n=>n.n),...cities.map(c=>c.n)].map(n=>`<option value="${n}">`).join('');
+const fit=items=>items.filter(x=>cat==='Tutti'||x[2]===cat);
+const itemHTML=items=>items.length?items.map(x=>`<div class="item"><em>${x[2]} · ${x[3]}</em><b>${x[0]}</b><small>${x[1]}</small><small>Fonte: <a href="${x[5]}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">${x[4]}</a></small></div>`).join(''):'<p class="sub" style="margin:8px 0 0">Nessuna notizia in questa categoria.</p>';
+function openPop(where,title,items){
+ $('pop').innerHTML=`<button class="x" id="popx" aria-label="Chiudi">${ic('x',20)}</button><span class="lab">${esc(where)}</span><h3 style="font-size:19px;font-weight:800;padding-right:30px">${esc(title)}</h3>${itemHTML(fit(items))}`;
+ $('pop').classList.add('on');$('hintmap').style.display='none';
+ $('popx').onclick=closePop;
+}
+function closePop(){$('pop').classList.remove('on');$('hintmap').style.display=''}
+function showCountry(code){
+ const c=news[code];
+ const name=c?c.n:(map?.mapData?.paths?.[code]?.name||code);
+ if(!c){openPop(name,'Ancora nessuna notizia',[]);$('pop').querySelector('.item, .sub').textContent='Per questo Paese non abbiamo ancora caricato notizie.';return}
+ openPop(name.toUpperCase(),code==='IT'?'Tutta Italia':'Notizie dal Paese',c.items);
+}
+function showCity(i){const c=cities[i];openPop(c.n.toUpperCase()+', ITALIA','Notizie dalla città',c.items)}
+function paint(){
+ if(!map)return;
+ const vals={};Object.entries(news).forEach(([k,v])=>{if(fit(v.items).length)vals[k]='n'});
+ try{map.series.regions[0].clear();map.series.regions[0].setValues(vals)}catch(e){}
+}
+function initMap(){
+ if(map){map.updateSize();return}
+ if(typeof jsVectorMap==='undefined'){$('map').innerHTML='<p class="sub" style="padding:20px">La mappa non si è caricata. Controlla la connessione.</p>';return}
+ map=new jsVectorMap({selector:'#map',map:'world',zoomButtons:true,zoomOnScroll:true,regionsSelectable:true,regionsSelectableOne:true,
+  regionStyle:{initial:{fill:'#ffffff',stroke:'#cfe3f5',strokeWidth:.6,fillOpacity:1},hover:{fillOpacity:1,fill:'#ffe38a'},selected:{fill:'#f5b800'}},
+  series:{regions:[{attribute:'fill',scale:{n:'#9fc0ef'},values:{}}]},
+  markers:cities.map(c=>({name:c.n,coords:c.c})),
+  markerStyle:{initial:{fill:'#2453b8',stroke:'#ffffff',strokeWidth:2,r:6},hover:{fill:'#f5b800',cursor:'pointer'}},
+  onRegionClick:(e,code)=>showCountry(code),
+  onMarkerClick:(e,i)=>showCity(+i)});
+ paint();
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cat===cat));paint();closePop();snap()});
+function findPlace(){
+ const v=$('mq').value.trim().toLowerCase();if(!v)return;
+ const ci=cities.findIndex(c=>c.n.toLowerCase()===v);if(ci>-1)return showCity(ci);
+ const k=Object.keys(news).find(k=>news[k].n.toLowerCase().startsWith(v));
+ if(k){if(map){try{map.clearSelectedRegions();map._setSelected('regions',[k])}catch(e){}}showCountry(k)}
+ else openPop($('mq').value,'Ancora nessuna notizia',[]),$('pop').querySelector('.sub').textContent='Per questo Paese o città non abbiamo ancora caricato notizie.';
+}
+$('mq').addEventListener('change',findPlace);
+$('mq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
+
+/* ---------- profilo ---------- */
+const isApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function drawMe(){
+ const done=Object.keys(quiz).length,right=Object.entries(quiz).filter(([i,a])=>posts[i]&&posts[i].q[2]===a).length;
+ const sv=posts.map((p,i)=>[p,i]).filter(([,i])=>saved[i]);
+ $('me').innerHTML=`<div class="stat"><div><b>${right}/${done}</b>quiz giusti</div><div><b>${sv.length}</b>post salvati</div></div>
+ <h3 style="font-size:17px;margin-bottom:8px">Salvati</h3>
+ <div class="saved">${sv.length?sv.map(([p,i])=>`<button data-open="${i}">${p.nt} ${p.nh}</button>`).join(''):'<p class="sub">Tocca l’icona segnalibro su un post per salvarlo qui.</p>'}</div>
+ ${isApp?'':'<div class="install"><b>Metti POLIS sul tuo iPhone</b>In Safari tocca Condividi, poi “Aggiungi alla schermata Home”.</div>'}`;
+}
+$('me').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;topic='Tutti';drawTopics();drawFeed();go('feed');const el=document.querySelector(`.post[data-i="${b.dataset.open}"]`);if(el)el.scrollIntoView()});
+
+/* ---------- tab ---------- */
+const tabs=[['feed','Feed','home'],['words','Parole','book'],['map','Mappa','pin'],['me','Profilo','user']];
+$('nav').innerHTML=tabs.map(([t,l,i])=>`<button role="tab" id="t-${t}" data-t="${t}" aria-selected="${t==='feed'}">${ic(i,24)}<span>${l}</span></button>`).join('');
+function go(t){
+ tab=t;
+ $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ tabs.forEach(([v])=>$('v-'+v).classList.toggle('on',v===t));
+ if(t==='map')requestAnimationFrame(initMap);
+ if(t==='me')drawMe();
+ if(t!=='feed'&&window.speechSynthesis){try{speechSynthesis.cancel();speaking=null;resetSay()}catch(e){}}
+ snap();
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+const ro=new ResizeObserver(()=>{if(map&&tab==='map')map.updateSize()});ro.observe($('map'));
+function snap(){window.claude?.hot?.snapshot?.(()=>({tab,topic,cat,q:$('q').value}))}
+
+drawTopics();drawFeed();drawList();
+const start=d=>{d=d||{};if(d.q){$('q').value=d.q;drawList()}if(d.topic&&topics.includes(d.topic)){topic=d.topic;drawTopics();drawFeed()}if(d.cat&&cats.includes(d.cat)){cat=d.cat;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cat===cat))}if(d.tab)go(d.tab)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
