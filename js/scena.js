@@ -19,7 +19,7 @@ vec3 paper(int j){return j==0||j==4?uCol[1]:j==2?uCol[2]:uCol[0];}
 // onde di carta piatte e, sopra, la foto ritagliata che si inclina: nessuna ombra
 vec3 scene(vec2 p){
  vec3 c=uCol[0];
- for(int j=0;j<5;j++)c=mix(c,paper(j),smoothstep(-.7,.7,ring(j,p-uTilt*float(j+1)*9.)));
+ float k=max(1.,uS/310.);for(int j=0;j<5;j++)c=mix(c,paper(j),smoothstep(-.7,.7,k*ring(j,(p-uTilt*float(j+1)*9.)/k)));
  float S=uS*mix(.72,1.,uIn);
  vec2 q=p-uTilt*34.;q/=1.-dot(q,uTilt)/S*1.15;q/=vec2(1.-.35*uTilt.x*uTilt.x,1.-.35*uTilt.y*uTilt.y);
  float a=(1.-uIn)*.9;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;

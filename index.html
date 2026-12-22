@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>POLIS</title>
+<title>IUNOU</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="POLIS">
+<meta name="apple-mobile-web-app-title" content="IUNOU">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0d0d12">
-<meta name="description" content="Prototipo interattivo di POLIS, un'app in stile TikTok che spiega la politica e l'attualità ai ragazzi, anche moda, sport, trend, personaggi famosi e cinema, con parole semplici e in modo neutrale. Si scorrono notizie brevi in verticale, si scorre a destra per la spiegazione della notizia con quiz e ascolto, si consulta il glossario Parole e una mappa del mondo con notizie vere per paese e città.">
+<meta name="description" content="Prototipo interattivo di IUNOU, un'app in stile TikTok che spiega la politica e l'attualità ai ragazzi, anche moda, sport, trend, personaggi famosi e cinema, con parole semplici e in modo neutrale. Si scorrono notizie brevi in verticale, si scorre a destra per la spiegazione della notizia con quiz e ascolto, si consulta il glossario Parole e una mappa del mondo con notizie vere per paese e città.">
 <style>
 @font-face{font-family:Inter;src:url(lib/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Colori pieni, nero, titoli enormi e onde di carta. Tutto piatto: nessuna ombra. */
@@ -27,32 +27,20 @@ b,strong,em{font-weight:700;font-style:normal}
 svg{display:block}
 a{color:inherit;font-weight:700}
 
-.stage{position:relative;overflow:hidden;height:100%;display:grid;grid-template-columns:minmax(0,400px) minmax(0,400px);justify-content:center;align-items:center;gap:56px;padding:24px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:30px;letter-spacing:-.03em}
+.brand,.about,.steer,#tip,.d{display:none}
+.brand{align-items:center;gap:10px;font-weight:900;font-size:30px;letter-spacing:-.03em}
 .rings{pointer-events:none;overflow:visible}
-.stage>.rings{position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;margin:-75vmax 0 0 -110vmax}
-.intro{position:relative;background:#fff;border-radius:40px;padding:32px}
-.intro h1{font-size:42px;margin-top:22px}
-.intro p{margin:16px 0 0}
-.intro ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
-.intro li{display:flex;gap:12px}
-.intro li b{display:block}
-.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--k);color:var(--yel);font-weight:900;display:grid;place-items:center;font-size:15px}
-.note{font-size:14px;color:var(--dim)}
-
-.phone{position:relative;width:100%;height:min(820px,calc(100vh - 48px));background:#fff;border-radius:46px;border:10px solid var(--k);overflow:hidden;display:flex;flex-direction:column;grid-row:1}
-.phone::before{content:"";position:absolute;top:8px;left:50%;width:108px;height:26px;margin-left:-54px;background:var(--k);border-radius:20px;z-index:40}
-@media(max-width:820px){.stage{display:block;padding:0}.stage>.rings,.intro{display:none}.phone{height:100%;border:0;border-radius:0}.phone::before{display:none}}
+.app{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;background:var(--k)}
 
 .views{flex:1;position:relative;min-height:0}
 .view{position:absolute;inset:0;display:none;flex-direction:column}
 .view.on{display:flex}
-.bar{display:flex;align-items:center;gap:10px;padding:44px 14px 10px;background:var(--k)}
+.bar{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:var(--k)}
 .pills{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
 .pill{flex:none;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;background:#2b2b35;color:#fff;min-height:38px}
 .pill[aria-pressed=true]{background:var(--yel);color:var(--k)}
-.top{padding:44px 18px 0}
+.top{padding:max(12px,env(safe-area-inset-top)) 18px 0}
 .top h2,.mtop h2{font-size:34px}
 
 /* ---------- feed ---------- */
@@ -76,7 +64,6 @@ a{color:inherit;font-weight:700}
 .meta span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{flex:none;background:var(--k);color:var(--c);font-weight:800;border-radius:99px;padding:3px 11px}
 .under h2{font-size:clamp(30px,9.2vw,39px);line-height:1.03;margin-top:10px}
-@media(min-width:821px){.under h2{font-size:34px}}
 .under h2 span{background:var(--k);color:var(--c);border-radius:.2em;padding:0 .18em .05em;line-height:1.12;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .under p{margin:8px 0 0;font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .acts{display:flex;gap:8px;margin-top:14px}
@@ -198,7 +185,8 @@ a{color:inherit;font-weight:700}
 #v-me{background:var(--pink);overflow:hidden}
 #v-me>.rings{position:absolute;width:900px;height:900px;right:-520px;bottom:-560px}
 #v-me .top{position:relative}
-#me{display:grid;gap:10px;align-content:start;position:relative}
+#me{position:relative}
+.cards{display:grid;gap:10px}
 .card{background:#fff;border-radius:28px;padding:20px 18px}
 .card h3{font-size:25px;margin-bottom:14px}
 .who{background:var(--k);color:#fff;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
@@ -240,7 +228,7 @@ a{color:inherit;font-weight:700}
 #v-map{overflow:hidden;background:var(--yel)}
 #globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #globe:active{cursor:grabbing}
-.mtop{position:relative;z-index:4;padding:44px 14px 8px;pointer-events:none}
+.mtop{position:relative;z-index:4;padding:max(12px,env(safe-area-inset-top)) 14px 8px;pointer-events:none}
 .mtop>*{pointer-events:auto}
 .mtop h2{margin:2px 4px 12px;pointer-events:none;transition:opacity .25s}
 .mtop .pills{margin-top:10px}
@@ -284,39 +272,109 @@ nav button:focus-visible,.bar button:focus-visible{outline-color:#fff;outline-of
 .sheet h3{font-size:42px;line-height:.95;overflow-wrap:break-word}
 .sheet p{margin:10px 0 20px;font-size:18px}
 .sheet button{width:100%;background:var(--k);color:#fff;font-weight:700;border-radius:99px;min-height:54px}
+
+/* ---------- computer e tablet: menu a sinistra, contenuto a tutta larghezza ---------- */
+@media(min-width:821px) and (min-height:500px){
+ .d{display:inline}.m{display:none}
+ .app{display:grid;grid-template-columns:232px minmax(0,1fr)}
+ .views{grid-area:1/2}
+ .view{border-radius:32px 0 0 32px;overflow:hidden}
+ .brand{display:flex;align-items:center;gap:12px;position:absolute;z-index:7;left:24px;top:26px;color:#fff;font-size:30px;font-weight:900;letter-spacing:-.04em}
+ .about{display:block;position:absolute;z-index:7;left:24px;bottom:22px;width:184px;margin:0;color:#a5a5b2;font-size:13px}
+ nav{grid-area:1/1;flex-direction:column;gap:6px;padding:104px 14px 0}
+ nav button{flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;min-height:54px;border-radius:99px;font-size:17px;letter-spacing:-.01em}
+ nav button:hover{color:#fff;background:#1f1f28}
+ nav button[aria-selected=true]{background:var(--yel);color:var(--k)}
+ .pills{flex-wrap:wrap}
+ .pill:hover{outline:2px solid currentColor;outline-offset:-2px}
+ .top{padding:34px 40px 0}.top h2{font-size:52px}
+ .pad{padding:14px 40px 48px}
+ .bar{padding:16px 24px;margin-left:-32px;padding-left:56px}.bar>svg{display:none}
+ #v-feed{background:var(--k);border-radius:0}
+
+ /* notizia: foto a sinistra, testo a destra */
+ .deck{border-radius:32px 0 0 0}
+ .front{flex-direction:row}
+ .pic{flex:1.05;padding:0}
+ .shape{width:min(78cqw,78cqh)}
+ .pic .rings{width:1300px;height:1300px;margin:-650px 0 0 -650px}
+ .credit{left:24px;bottom:20px;font-size:12px}
+ .under{flex:1;display:grid;align-content:center;padding:24px 104px 24px clamp(20px,3vw,56px)}
+ .meta{font-size:15px}
+ .under h2{font-size:min(clamp(36px,4.3vw,74px),9.5vh);margin-top:18px}
+ .under p{font-size:clamp(17px,1.4vw,21px);margin-top:18px;-webkit-line-clamp:5}
+ .acts{margin-top:26px;gap:10px;max-width:460px}
+ .hint{justify-content:flex-start;margin-top:18px}.hint svg{display:none}
+ .steer{display:grid;gap:10px;position:absolute;z-index:21;right:24px;top:50%;transform:translateY(-50%)}
+ .steer button{width:54px;height:54px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;outline:2px solid #ffffff40;outline-offset:-2px}
+ .steer #next svg{transform:rotate(180deg)}
+ .steer button:disabled{opacity:.3;cursor:default}
+
+ /* pagine della notizia: una colonna comoda da leggere */
+ .pin{max-width:760px;margin:auto;padding:92px 0 120px}
+ .page{padding:0 100px}
+ .page h2{font-size:min(60px,9vh);margin-bottom:24px}
+ .page h3{font-size:26px}
+ .page p{font-size:18px}.page .lead{font-size:23px}.page .src{font-size:14px}
+ .sheetc{padding:30px 32px;font-size:19px}.sheetc h3{font-size:36px}
+ .shead,.sfoot{left:max(100px,calc(50% - 380px));right:max(100px,calc(50% - 380px));padding-left:0;padding-right:0}
+ .shead{padding-top:18px}.sfoot{bottom:28px}
+ .fin>span{min-height:min(320px,36vh);padding:30px 34px}.fa b{font-size:56px}.fb2 strong{font-size:26px}.fb2{font-size:19px}
+ .leaf span{font-size:21px}
+ .ans button:hover,.word:hover,.saved button:hover{outline:3px solid #fff;outline-offset:-3px}
+ .go:hover svg{transform:translateX(5px)}.go svg{transition:transform .2s}
+
+ /* parole: più colonne */
+ .search{max-width:560px}
+ #list{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));align-items:start;gap:10px}
+ #list button:hover{outline:3px solid var(--k);outline-offset:-3px}
+ #gcount b{font-size:110px}
+
+ /* profilo: schede affiancate */
+ .cards{display:block;columns:3 300px;column-gap:14px}
+ .cards>*{break-inside:avoid;margin-bottom:14px}
+ #me .stat{margin-bottom:14px}
+ .demo{display:table;column-span:all}
+
+ /* mappa: comandi a sinistra, notizie in un pannello a destra */
+ .mtop{position:absolute;left:0;top:0;width:min(430px,calc(100% - 440px));padding:34px 0 0 40px}
+ .mtop h2{font-size:52px;margin:0 0 20px}
+ .mapwrap{position:absolute;inset:0}
+ .mstat{left:40px;bottom:32px;right:auto}
+ #sat{width:130px;height:150px;margin:-75px 0 0 -65px}
+ .mstat b{font-size:min(150px,20vh)}.mstat span{font-size:22px}.mstat small{font-size:15px}
+ .zoom,.mapwrap.open .zoom{display:grid;right:24px;bottom:32px;transition:right .3s}
+ .mapwrap.open .zoom{right:448px}
+ .zoom button{width:52px;height:52px}
+ #pop{left:auto;right:20px;top:20px;bottom:20px;width:408px;max-height:none;padding:28px 26px}
+ #pop.on{animation:side .3s cubic-bezier(.2,.9,.3,1)}
+ #pop h3{font-size:46px}.item b{font-size:20px}.item small{font-size:15px}
+ #tip{display:block;position:absolute;left:0;top:0;background:var(--k);color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:5px 13px;visibility:hidden;white-space:nowrap}
+
+ .sheet{align-items:center;justify-content:center}
+ .sheet>div{max-width:480px;border-radius:36px;padding:34px 32px}
+}
+@media(min-width:821px) and (min-height:500px) and (max-height:760px){.under{padding-top:12px;padding-bottom:12px}.under h2{font-size:min(4vw,7.4vh);margin-top:12px}.under p{-webkit-line-clamp:3;margin-top:12px}.acts{margin-top:18px}.hint{margin-top:12px}}
+@keyframes side{from{transform:translateX(60px);opacity:0}}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 
-/* iPhone: il telefono finto sparisce e l'app riempie lo schermo vero */
-@media(max-width:820px){
- html,body{background:var(--k);overscroll-behavior:none}
- body{height:100dvh}
- .bar,.top,.mtop{padding-top:max(12px,env(safe-area-inset-top))}
-}
+html,body{background:var(--k);overscroll-behavior:none}
+body{height:100dvh}
 button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
-  <div class="intro">
-    <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>POLIS</div>
-    <h1>Politica e attualità per ragazzi: semplice, rapida, interattiva.</h1>
-    <p>Prototipo dell'app. Provalo qui accanto con il mouse, la rotella o le frecce della tastiera.</p>
-    <ul>
-      <li><span class="num">1</span><div><b>Feed di notizie</b>Una notizia per ogni post: politica, ma anche moda, sport, trend, personaggi famosi e cinema.</div></li>
-      <li><span class="num">2</span><div><b>La notizia spiegata</b>Quattro pagine brevi, con due o tre attività per notizia: quiz, carte da girare, parole da indovinare e curiosità da grattare.</div></li>
-      <li><span class="num">3</span><div><b>Il globo delle notizie</b>Giralo e tocca un Paese colorato. Il satellite porta le notizie dallo spazio.</div></li>
-    </ul>
-    <p class="note">Spieghiamo come funzionano le cose, senza prendere parte. Notizie vere aggiornate al 22 dicembre 2026, con la fonte di ognuna.</p>
-  </div>
-
-  <div class="phone" id="phone">
+<div class="app" id="app">
+    <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg> IUNOU</div>
+    <p class="about">Politica e attualità per ragazzi, senza prendere parte. Notizie vere aggiornate al 22 dicembre 2026, con la fonte di ognuna.</p>
     <div class="views">
       <section class="view on" id="v-feed">
         <div class="bar">
-          <svg width="28" height="28" viewBox="0 0 40 40" aria-label="POLIS"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>
+          <svg width="28" height="28" viewBox="0 0 40 40" aria-label="IUNOU"><rect width="40" height="40" rx="11" fill="#2453b8"/><path d="M20 7 33 14H7z" fill="#f5b800"/><rect x="8" y="15" width="24" height="2.6" fill="#fff"/><rect x="10" y="19" width="3.2" height="11" fill="#fff"/><rect x="16" y="19" width="3.2" height="11" fill="#fff"/><rect x="21" y="19" width="3.2" height="11" fill="#fff"/><rect x="27" y="19" width="3.2" height="11" fill="#fff"/><rect x="7" y="31" width="26" height="3" fill="#f5b800"/></svg>
           <div class="pills" id="topics"></div>
         </div>
         <div id="feed" tabindex="0" aria-label="Feed dei post"></div>
+        <div class="steer"><button id="prev" aria-label="Notizia precedente"></button><button id="next" aria-label="Notizia successiva"></button></div>
       </section>
 
       <section class="view" id="v-words">
@@ -342,18 +400,18 @@ button,nav,.pic{-webkit-tap-highlight-color:transparent;-webkit-user-select:none
         <div class="mapwrap" id="mapwrap">
           <div class="mstat" id="mstat"><b id="mnum"></b><span id="mlab"></span><small>Tocca un Paese colorato, oppure il satellite</small></div>
           <div class="zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Rimpicciolisci">−</button></div>
+          <div id="tip"></div>
           <div id="pop" role="dialog" aria-live="polite"></div>
         </div>
       </section>
 
       <section class="view" id="v-me">
-        <div class="top"><h2>Il tuo POLIS</h2></div>
+        <div class="top"><h2>Il tuo IUNOU</h2></div>
         <div class="pad" id="me"></div>
       </section>
     </div>
     <nav role="tablist" id="nav"></nav>
     <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div><h3 id="sh-t"></h3><p id="sh-d"></p><button id="sh-x">Ho capito</button></div></div>
-  </div>
 </div>
 
 <script src="lib/geo.min.js"></script>
@@ -1138,6 +1196,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// le chiavi salvate sul telefono tengono il vecchio nome, così nessuno perde like, quiz e notizie salvate
 let liked=load('polis-like',{}),saved=load('polis-save',{}),quiz=load('polis-quiz',{});
 let tab='feed',topic='Tutti',cat='Tutti';
 
@@ -1146,6 +1205,7 @@ const PAL={giallo:'#ffd21f',rosa:'#ff6fb5',lime:'#b9f23a',cielo:'#4fc3ff',aranci
 /* colori per argomento: [sfondo, secondo colore, terzo] */
 const TONE={Istituzioni:['#b18cff','#ffd21f','#ff6fb5'],Economia:['#b9f23a','#4fc3ff','#ffd21f'],Europa:['#4fc3ff','#ffd21f','#b18cff'],Mondo:['#2fd69b','#ffd21f','#4fc3ff'],Voto:['#ffd21f','#ff6fb5','#ff7a2f'],Scuola:['#ff7a2f','#ffd21f','#ff6fb5'],Ambiente:['#2fd69b','#b9f23a','#ffd21f'],Moda:['#ff6fb5','#ffd21f','#b18cff'],Sport:['#ff7a2f','#b9f23a','#ffd21f'],Trend:['#4fc3ff','#ff6fb5','#b9f23a'],'Personaggi famosi':['#ff6fb5','#b9f23a','#ff7a2f'],Cinema:['#b18cff','#ff7a2f','#4fc3ff']};
 function tone(p){return TONE[p.k]||TONE.Voto}
+const big=matchMedia('(min-width:821px) and (min-height:500px)'); // computer e tablet
 const prefs=load('polis-prefs',{}),lessMotion=matchMedia('(prefers-reduced-motion:reduce)');
 // "meno animazioni": vale la scelta del telefono o l'interruttore nel profilo
 const calm={get matches(){return lessMotion.matches||!!prefs.still}},quiet=calm;
@@ -1166,7 +1226,7 @@ function drawFeed(){
    <h2>${p.nt} <span>${p.nh}</span></h2>
    <p>${p.ns}</p>
    <div class="acts"><button class="go" data-go="1">Leggi la notizia ${ic('arrow',22,2.4)}</button><button data-like="${i}" aria-pressed="${!!liked[i]}" aria-label="Mi piace">${ic('heart',24)}</button><button data-save="${i}" aria-pressed="${!!saved[i]}" aria-label="Salva">${ic('save',22)}</button></div>
-   ${n||list.length<2?'':`<div class="hint">${ic('up',16,2.4)} Scorri verso l’alto per la prossima notizia</div>`}
+   ${n||list.length<2?'':`<div class="hint">${ic('up',16,2.4)} <span class="m">Scorri verso l’alto per la prossima notizia</span><span class="d">Rotella o frecce ↑ ↓ per cambiare notizia, → per leggerla</span></div>`}
   </div></div>
  </div>
  </div>
@@ -1180,7 +1240,6 @@ function rings([a,b,c],i=0){return `<svg class="rings" viewBox="-200 -200 400 40
 
 // sagome delle foto
 document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[2,4.5,8,13].map((b,j)=>`<filter id="mb${j+1}" x="0" y="-15%" width="100%" height="130%"><feGaussianBlur stdDeviation="0 ${b}"/></filter>`).join('')}${[wave(.5,.5,.462,.036,10,0),'M.02 1V.48A.48 .48 0 0 1 .98 .48V1Z',wave(.5,.5,.45,.048,6,.5),wave(.5,.5,.47,.028,18,0),wave(.5,.5,.44,.058,4,.8)].map((d,j)=>`<clipPath id="sh${j}" clipPathUnits="objectBoundingBox"><path d="${d}"/></clipPath>`).join('')}</defs></svg>`);
-$('stage').insertAdjacentHTML('afterbegin',rings(['#ffd21f','#ff6fb5','#ff7a2f'],1));
 $('v-me').insertAdjacentHTML('afterbegin',rings(['#ff6fb5','#ff7a2f','#b18cff'],2));
 function markQuiz(i,a){
  const p=posts[i],ok=p.q[2];
@@ -1298,7 +1357,7 @@ function openPop(title,sub,items,none){
 function closePop(){$('pop').classList.remove('on');$('mapwrap').classList.remove('open');G.sel=null;G.pin=-1;if(G.back)flyTo([-G.lam,-G.phi],G.back);G.follow=G.back=0;wake()}
 
 /* stato del globo */
-const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16,orb:0,follow:0,back:0,up:0};
+const G={lam:-12,phi:-30,k:1,vx:0,vy:0,sel:null,pin:-1,fly:null,rest:0,w:0,h:0,raf:0,last:0,cap:2.5,slow:0,dt:16,orb:0,follow:0,back:0,up:0,side:0};
 const KMIN=.8,KMAX=9;
 const shapes=typeof Geo!=='undefined'&&window.WORLD?Geo.feature(WORLD,WORLD.objects.countries).features:[];
 shapes.forEach((f,i)=>{f.mid=Geo.geoCentroid(f);
@@ -1324,7 +1383,7 @@ const KINDS=['Politica','Economia','Ambiente','Diritti','Sport','Cultura']; // o
 let R3=null;try{R3=window.Globo3D&&shapes.length?Globo3D.make(cv,shapes,KINDS.map(colorOf)):null}catch(e){console.warn(e)}
 const cx=R3?null:cv.getContext('2d'); // senza WebGL2 resta il globo disegnato in piano
 const proj=shapes.length?Geo.geoOrthographic().clipAngle(90).precision(.6):null,path=proj&&Geo.geoPath(proj,cx),grid=proj&&Geo.geoGraticule10();
-const radius=()=>Math.min(G.w*.365,(G.h-G.top)*(G.h<600?.27:.32));
+const radius=()=>big.matches?Math.min(G.w*.27,G.h*.36):Math.min(G.w*.365,(G.h-G.top)*(G.h<600?.27:.32));
 const lit=f=>news[f.id]&&fit(news[f.id].items).length>0;
 const wrap=a=>((a+180)%360+360)%360-180;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1334,8 +1393,12 @@ function measure(){
  const d=Math.min(devicePixelRatio||1,G.cap);
  if(r.width!==G.w||r.height!==G.h||cv.width!==Math.round(r.width*d)){G.w=r.width;G.h=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);G.d=d}
  G.top=$('mapwrap').getBoundingClientRect().top-r.top;
- G.cx=G.w/2;G.r=radius();G.cy0=Math.max(G.top+G.r*1.12+14,G.top+(G.h-G.top)*.38);G.cy=G.cy0-G.up;
+ place();
  return true;
+}
+// sul telefono il globo sta in alto; sul computer al centro, e si sposta a sinistra quando si apre il pannello
+function place(){
+ G.cx=G.w/2+G.side;G.r=radius();G.cy0=big.matches?G.h/2:Math.max(G.top+G.r*1.12+14,G.top+(G.h-G.top)*.38);G.cy=G.cy0-G.up;
 }
 function aim(){proj.scale(radius()*G.k).translate([G.cx,G.cy]).rotate([G.lam,G.phi])}
 // i Paesi con più notizie sono più alti; quello scelto si alza e diventa bianco
@@ -1343,7 +1406,7 @@ const GREYS=['#cfcfd9','#e6e6ed','#b3b3c1','#dadae3','#c1c1cd'].map(rgb),WHITE=[
 function state(i){const f=shapes[i],on=lit(f),sel=f.id===G.sel,air=on&&!calm.matches?.004*Math.sin(G.last/800+i*1.7):0;return {lit:on,c:sel?WHITE:on?rgb(landOf(f)):GREYS[f.tone],h:sel?.075:on?.02+air+.009*Math.min(3,fit(news[f.id].items).length-1):.007}}
 
 /* icone: una per Paese, ferma, con il tema della sua notizia; se sono troppo vicine ne resta una sola */
-const ICON=18;let shown=new Set();
+const ICON=big.matches?24:18;let shown=new Set();
 const seenAt=(ll,h)=>{if(R3)return R3.seen(G,ll,h);return facing(ll)?proj(ll):null};
 function icons(){
  const max=G.k>2?18:13,spots=[],out=[],free=shapes.filter(f=>lit(f)&&!(f.id==='IT'&&G.k>=2)).map(f=>({f,n:(shown.has(f.id)?4:0)+(f.id==='IT'?9:0)+fit(news[f.id].items).length+Math.min(1,f.span)})).sort((a,b)=>b.n-a.n);
@@ -1394,9 +1457,10 @@ function frame(now){
  if(G.follow){
   const y=Math.sin(.5)*Math.sin(G.orb),dl=wrap(-57.3*Math.atan2(Math.cos(G.orb),Math.cos(.5)*Math.sin(G.orb))-G.lam),dp=-57.3*Math.asin(y)-G.phi;
   G.lam=wrap(G.lam+dl*soft);G.phi+=dp*soft;G.k+=(G.follow-G.k)*soft;
-  lift=G.up+(G.sat?G.sat.y:G.cy)-(G.top+(G.h-G.top)*.24); // al centro dello spazio libero sopra le notizie
+  lift=G.up+(G.sat?G.sat.y:G.cy)-(big.matches?G.h*.5:G.top+(G.h-G.top)*.24); // al centro dello spazio libero sopra le notizie
  }else if($('pop').classList.contains('on'))lift=G.up;
- lift=Math.max(-160,Math.min(260,lift));if(Math.abs(lift-G.up)>.4){G.up+=(lift-G.up)*soft;busy=true}else G.up=lift;G.cy=G.cy0-G.up;
+ lift=Math.max(-160,Math.min(260,lift));if(Math.abs(lift-G.up)>.4){G.up+=(lift-G.up)*soft;busy=true}else G.up=lift;
+ const side=big.matches?$('pop').classList.contains('on')?-214+G.w*.04:G.w*.06:0;if(Math.abs(side-G.side)>.4){G.side+=(side-G.side)*soft;busy=true}else G.side=side;place();
  if(G.fly){
   const f=G.fly;f.t=Math.min(1,f.t+dt/f.ms);const e=ease(f.t),p=f.path(e);
   G.lam=-p[0];G.phi=-p[1];G.k=Math.exp(Math.log(f.k0)+(Math.log(f.k1)-Math.log(f.k0))*e)*(1-f.dip*Math.sin(Math.PI*e));
@@ -1469,6 +1533,13 @@ cv.addEventListener('keydown',e=>{
  if(m){turn(...m);G.rest=performance.now()+4000;wake()}else if(e.key==='+'||e.key==='=')zoomTo(G.k*1.4);else if(e.key==='-')zoomTo(G.k/1.4);else if(e.key==='Escape')closePop();else return;
  e.preventDefault();
 });
+// col mouse, il nome del Paese sotto al puntatore
+let hover=0;
+cv.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||!big.matches||hover)return;hover=requestAnimationFrame(()=>{hover=0;const t=$('tip'),[x,y]=at(e),i=ptrs.size||!R3?null:R3.pick(G,x,y),f=i&&i.id!=null&&shapes[i.id];
+  t.style.visibility=f?'visible':'hidden';cv.style.cursor=f?'pointer':'';if(f){t.textContent=(news[f.id]?news[f.id].n:f.properties.n)+(lit(f)?'':', nessuna notizia');t.style.transform=`translate(${x+16}px,${y+14}px)`}});
+});
+cv.addEventListener('pointerleave',()=>{$('tip').style.visibility='hidden'});
 $('zin').onclick=()=>zoomTo(G.k*1.5);$('zout').onclick=()=>zoomTo(G.k/1.5);
 document.addEventListener('visibilitychange',wake);
 function tap([x,y]){
@@ -1502,7 +1573,7 @@ const isApp=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 /* ---------- profilo ----------
    DEMO contiene dati provvisori, da sostituire quando ci saranno gli account.
    Quiz, salvati e preferenze sono invece quelli veri, tenuti sul telefono. */
-const DEMO={nome:'Alex Polis',user:'@alexpolis',bio:'Mi interessano politica, sport e cinema. Leggo una notizia al giorno.',da:'settembre 2026',livello:4,titolo:'Mente curiosa',punti:340,prossimo:500,lette:48,giorni:6,
+const DEMO={nome:'Alex Iunou',user:'@alexiunou',bio:'Mi interessano politica, sport e cinema. Leggo una notizia al giorno.',da:'settembre 2026',livello:4,titolo:'Mente curiosa',punti:340,prossimo:500,lette:48,giorni:6,
  settimana:[8,12,5,15,9,4,11],
  temi:[['Istituzioni',34,'viola'],['Sport',27,'arancio'],['Ambiente',22,'lime'],['Cinema',17,'rosa']],
  paesi:12,
@@ -1511,7 +1582,7 @@ function drawMe(){
  const done=Object.keys(quiz).length,right=Object.entries(quiz).filter(([i,a])=>posts[i]&&posts[i].q[2]===a).length;
  const sv=posts.map((p,i)=>[p,i]).filter(([,i])=>saved[i]),d=DEMO,all=Object.keys(news).length,top=Math.max(...d.settimana);
  const meter=(v,h)=>`<div class="meter"><i style="width:${v}%;background:${PAL[h]}"></i></div>`;
- $('me').innerHTML=`<span class="demo">Profilo di esempio, con dati provvisori</span>
+ $('me').innerHTML=`<div class="cards"><span class="demo">Profilo di esempio, con dati provvisori</span>
  <div class="card who"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#ffd21f"/><circle cx="36" cy="29" r="13" fill="#0d0d12"/><path d="M12 62a24 20 0 0 1 48 0 36 36 0 0 1-48 0z" fill="#0d0d12"/></svg><b>${d.nome}</b><small>${d.user} · iscritto da ${d.da}</small><p>${d.bio}</p></div>
  <div class="card"><h3>Livello ${d.livello}: ${d.titolo}</h3>${meter(d.punti/d.prossimo*100,'viola')}<p class="sub" style="margin-top:8px">${d.punti} punti su ${d.prossimo}. Te ne mancano ${d.prossimo-d.punti} per il livello ${d.livello+1}.</p></div>
  <div class="stat"><div style="background:${PAL.cielo}"><b>${d.lette}</b>notizie lette</div><div style="background:${PAL.giallo}"><b>${d.giorni}</b>giorni di fila</div><div style="background:${PAL.verde}"><b>${right}</b>quiz giusti${done?` su ${done}`:''}</div></div>
@@ -1521,7 +1592,7 @@ function drawMe(){
  <div class="card"><h3>Traguardi</h3><div class="badges">${d.traguardi.map(([t,i,h,ok])=>`<div class="${ok?'':'no'}"><span style="background:${PAL[h]}">${ic(i,28)}</span>${t}${ok?'':'<br>da sbloccare'}</div>`).join('')}</div></div>
  <div class="card"><h3>Notizie salvate</h3><div class="saved">${sv.length?sv.map(([p,i])=>`<button data-open="${i}">${p.nt} ${p.nh}</button>`).join(''):'<p class="sub">Tocca il segnalibro su una notizia per ritrovarla qui.</p>'}</div></div>
  <div class="card"><h3>Preferenze</h3><button class="swt" role="switch" aria-checked="${calm.matches}" data-still><span>Meno animazioni</span><i></i></button></div>
- ${isApp?'':'<div class="card install"><b>Metti POLIS sul tuo iPhone</b>In Safari tocca Condividi, poi “Aggiungi alla schermata Home”.</div>'}`;
+ ${isApp?'':'<div class="card install"><b>Metti IUNOU sul tuo iPhone</b><span class="d">Apri questo indirizzo sul telefono. </span>In Safari tocca Condividi, poi “Aggiungi alla schermata Home”.</div>'}</div>`;
 }
 $('me').addEventListener('click',e=>{
  const s=e.target.closest('[data-still]');if(s){prefs.still=!prefs.still;store('polis-prefs',prefs);paintCalm();s.setAttribute('aria-checked',calm.matches);return}
@@ -1562,7 +1633,7 @@ function feedFrame(now){
  F.near.forEach(post=>{
   const off=(post.offsetTop-y)/feed.clientHeight;
   if(scena&&!lazy&&Math.abs(off)<1.02&&!(post._st&&post._st.pos>=1)){
-   const s=stage(post);s.w=s.pic.clientWidth;s.h=s.pic.clientHeight;s.size=Math.min(s.w*.8,s.h-46);s.cx=s.w/2;s.cy=14+(s.h-40)/2;
+   const s=stage(post);s.w=s.pic.clientWidth;s.h=s.pic.clientHeight;s.size=big.matches?Math.min(s.w,s.h)*.78:Math.min(s.w*.8,s.h-46);s.cx=s.w/2;s.cy=big.matches?s.h/2:14+(s.h-40)/2;
    if(Math.abs(off)<.6&&s.in<1)s.in=Math.min(1,s.in+(1-s.in)*(1-Math.exp(-dt/150))+.002);
    const sway=calmNow?0:1,t=now/1000;
    scena.draw(s,{dpr:F.dpr,t:calmNow?0:t,in:s.in,
@@ -1668,7 +1739,9 @@ const feedEl=$('feed');
 const topOf=i=>{const p=feedEl.children[i];return p?p.offsetTop:0};
 const current=()=>feedEl.children[F.idx];
 const opened=post=>!!(post&&post._st&&post._st.pos>.01);
+$('prev').innerHTML=$('next').innerHTML=ic('up',24,2.6);$('prev').onclick=()=>slideTo(F.idx-1);$('next').onclick=()=>slideTo(F.idx+1);
 function settle(){
+ $('prev').disabled=!F.idx;$('next').disabled=F.idx>=feedEl.children.length-1;
  [...feedEl.children].forEach((p,j)=>p.inert=j!==F.idx);
  if(F.idx&&!load('polis-knows',0))store('polis-knows',1);
  feedEl.classList.toggle('knows',!!load('polis-knows',0));
