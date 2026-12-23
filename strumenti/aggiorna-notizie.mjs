@@ -5,14 +5,16 @@
 //   node strumenti/aggiorna-notizie.mjs nuove.json --prova    controlla soltanto
 //
 // Il file nuove.json è un elenco di notizie come descritto in strumenti/GUIDA-NOTIZIE.md.
-// L'ora di inserimento la mette questo programma: l'app mostra una notizia nel feed e nella mappa
-// per 20 ore, poi la sposta in "Notizie passate" per altre 20, poi non la mostra più.
+// L'ora di inserimento la mette questo programma: l'app mostra una notizia nel feed per 36 ore e nella
+// mappa per una settimana, poi la sposta in "Notizie passate" per tre giorni, poi non la mostra più.
+// Qui si tolgono dal file le notizie finite e, dopo 36 ore, i testi che servivano solo al feed.
 // Se anche una sola notizia ha un errore non viene scritto nulla.
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const RADICE = new URL('../', import.meta.url);
 const ARCHIVIO = new URL('data/notizie.json', RADICE);
-const ORE_TOTALI = 40;
+const ORE_FEED = 36;
+const ORE_TOTALI = (7 + 3) * 24;
 const GIORNI_MASSIMI = 4;
 
 export const TEMI = ['Politica', 'Economia', 'Ambiente', 'Diritti', 'Sport', 'Cultura', 'Spazio'];
@@ -116,6 +118,11 @@ if (sbagliate) { console.error(`\n${sbagliate} notizie da correggere. Non ho scr
 
 const riepilogo = `${pronte.length} nuove (${pronte.filter(n => n.feed).length} nel feed, ${new Set(pronte.map(n => n.luogo)).size} luoghi), ${tenute.length} ancora in archivio, ${archivio.notizie.length - tenute.length} scadute e tolte.`;
 if (opzione === '--prova') { console.log(`Tutto in ordine: ${riepilogo}`); process.exit(0); }
-const righe = [...pronte, ...tenute].map(n => JSON.stringify(n)).join(',\n');
+const alleggerite = tenute.map(n => {
+  if (!n.feed || ora - Date.parse(n.inserita) < ORE_FEED * 36e5) return n;
+  const {feed, ...resto} = n;
+  return resto;
+});
+const righe = [...pronte, ...alleggerite].map(n => JSON.stringify(n)).join(',\n');
 writeFileSync(ARCHIVIO, `{"aggiornato":${JSON.stringify(adesso.toISOString())},"notizie":[\n${righe}\n]}\n`);
 console.log(`Fatto: ${riepilogo}`);

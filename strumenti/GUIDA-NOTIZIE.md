@@ -2,16 +2,17 @@
 
 Le notizie stanno in `data/notizie.json`. L'app le legge da lì. Ogni notizia ha l'ora di inserimento:
 
-- da 0 a 20 ore è nel feed e nella mappa;
-- da 20 a 40 ore è nella mappa, in "Notizie passate";
-- dopo 40 ore sparisce, e il programma la toglie dal file alla tornata successiva.
+- nel feed resta 36 ore, con le più nuove in cima;
+- nella mappa resta una settimana;
+- poi passa in "Notizie passate", dentro la mappa, per tre giorni;
+- dopo sparisce, e il programma la toglie dal file alla tornata successiva.
 
 Lo spostamento lo fa l'app da sola. Una tornata aggiunge soltanto notizie nuove: non si modificano a mano né `data/notizie.json` né le ore.
 
 ## Una tornata, passo per passo
 
 1. Leggi `data/notizie.json` e guarda i titoli già presenti: non si ripetono. Un fatto già raccontato torna solo se è successo qualcosa di nuovo e importante.
-2. Cerca sul web le notizie delle ultime 24 ore (se servono, delle ultime 48). Apri e leggi la pagina di ogni notizia prima di scriverla. Il risultato di una ricerca da solo non basta.
+2. Cerca sul web le notizie delle ultime 24 ore (se servono, delle ultime 36 per il feed e degli ultimi 3 giorni per la mappa). Apri e leggi la pagina di ogni notizia prima di scriverla. Il risultato di una ricerca da solo non basta.
 3. Scrivi un elenco JSON in un file temporaneo **fuori dal repository**, per esempio `/tmp/nuove.json`, con lo schema qui sotto.
 4. Controlla: `node strumenti/aggiorna-notizie.mjs /tmp/nuove.json --prova`. Correggi finché non ci sono errori.
 5. Inserisci: `node strumenti/aggiorna-notizie.mjs /tmp/nuove.json`.
@@ -21,9 +22,11 @@ Se il push è rifiutato perché `main` è andato avanti: `git fetch origin main`
 
 ## Quante notizie
 
-- 8-10 per il feed, di argomenti diversi: almeno 2 sull'Italia, almeno 1 di sport e 1 leggera (cinema, moda, tendenze, personaggi famosi).
-- 8-12 solo per la mappa, ognuna di un Paese diverso e di più continenti possibile.
-- 1-2 dallo spazio.
+- 5-7 per il feed: solo le più importanti uscite nelle ultime 36 ore, di argomenti diversi. Almeno 1-2 sull'Italia; in una giornata non devono mancare lo sport e qualcosa di leggero (cinema, moda, tendenze, personaggi famosi). È importante ciò che cambia la vita di molte persone o di cui tutti parlano.
+- 8-10 solo per la mappa, ognuna di un Paese diverso e di più continenti possibile. Le notizie restano una settimana: dai la precedenza ai Paesi che adesso non ne hanno.
+- Al massimo 1 dallo spazio, se c'è davvero qualcosa di nuovo.
+
+Scrivi l'elenco **dalla più importante alla meno importante**: il feed segue quell'ordine, e ogni tornata va sopra alle precedenti.
 
 Meglio meno notizie che una notizia incerta. Se una ricerca non dà niente di verificabile, si salta.
 
