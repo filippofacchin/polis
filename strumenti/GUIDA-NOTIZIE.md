@@ -1,9 +1,10 @@
 # Come si aggiornano le notizie di IUNOU
 
-Le notizie stanno in `data/notizie.json`. L'app le legge da lì. Ogni notizia ha l'ora di inserimento:
+Le notizie stanno in `data/notizie.json`. L'app le legge da lì. Ogni notizia ha il suo giorno, la sua ora e l'ora di inserimento:
 
-- nel feed resta 36 ore, con le più nuove in cima;
-- nella mappa resta una settimana;
+- nel feed (la pagina principale) si vedono quelle di oggi e di ieri, dalla più recente alla più vecchia, secondo `giorno` e `ora`;
+- le più importanti dei cinque giorni prima, da 3 a 7, vanno da sole nella casella "Ultimi giorni";
+- nella mappa resta una settimana dall'inserimento;
 - poi passa in "Notizie passate", dentro la mappa, per tre giorni;
 - dopo sparisce, e il programma la toglie dal file alla tornata successiva.
 
@@ -12,7 +13,7 @@ Lo spostamento lo fa l'app da sola. Una tornata aggiunge soltanto notizie nuove:
 ## Una tornata, passo per passo
 
 1. Leggi `data/notizie.json` e guarda i titoli già presenti: non si ripetono. Un fatto già raccontato torna solo se è successo qualcosa di nuovo e importante.
-2. Cerca sul web le notizie delle ultime 24 ore (se servono, delle ultime 36 per il feed e degli ultimi 3 giorni per la mappa). Apri e leggi la pagina di ogni notizia prima di scriverla. Il risultato di una ricerca da solo non basta.
+2. Cerca sul web le notizie delle ultime 24 ore (per il feed valgono solo oggi e ieri; per la mappa, se servono, gli ultimi 3 giorni). Apri e leggi la pagina di ogni notizia prima di scriverla. Il risultato di una ricerca da solo non basta.
 3. Scrivi un elenco JSON in un file temporaneo **fuori dal repository**, per esempio `/tmp/nuove.json`, con lo schema qui sotto.
 4. Controlla: `node strumenti/aggiorna-notizie.mjs /tmp/nuove.json --prova`. Correggi finché non ci sono errori.
 5. Inserisci: `node strumenti/aggiorna-notizie.mjs /tmp/nuove.json`.
@@ -22,11 +23,12 @@ Se il push è rifiutato perché `main` è andato avanti: `git fetch origin main`
 
 ## Quante notizie
 
-- 5-7 per il feed: solo le più importanti uscite nelle ultime 36 ore, di argomenti diversi. Almeno 1-2 sull'Italia; in una giornata non devono mancare lo sport e qualcosa di leggero (cinema, moda, tendenze, personaggi famosi). È importante ciò che cambia la vita di molte persone o di cui tutti parlano.
+- 5-7 per il feed: solo le più importanti di oggi o di ieri, di argomenti diversi. Almeno 1-2 sull'Italia; in una giornata non devono mancare lo sport e qualcosa di leggero (cinema, tendenze, personaggi famosi). È importante ciò che cambia la vita di molte persone o di cui tutti parlano.
+- Musica e Moda hanno un tasto sempre visibile nell'app: in una giornata cerca almeno una notizia per ognuna (contano nelle 5-7). Se non c'è niente di vero e recente, si salta.
 - 8-10 solo per la mappa, ognuna di un Paese diverso e di più continenti possibile. Le notizie restano una settimana: dai la precedenza ai Paesi che adesso non ne hanno.
 - Al massimo 1 dallo spazio, se c'è davvero qualcosa di nuovo.
 
-Scrivi l'elenco **dalla più importante alla meno importante**: il feed segue quell'ordine, e ogni tornata va sopra alle precedenti.
+Scrivi l'elenco **dalla più importante alla meno importante**: l'ordine nel feed lo decidono giorno e ora, ma la casella "Ultimi giorni" sceglie le prime di ogni tornata.
 
 Meglio meno notizie che una notizia incerta. Se una ricerca non dà niente di verificabile, si salta.
 
@@ -53,6 +55,7 @@ Meglio meno notizie che una notizia incerta. Se una ricerca non dà niente di ve
   "luogo": "IT",
   "citta": "Roma",
   "giorno": "2026-12-22",
+  "ora": "18:40",
   "fonte": "Nome della fonte",
   "url": "https://…",
   "feed": {
@@ -77,8 +80,9 @@ Meglio meno notizie che una notizia incerta. Se una ricerca non dà niente di ve
 - `luogo`: codice del Paese (`IT`, `FR`, `JP`…) oppure `spazio`, che va sempre con il tema Spazio.
 - `citta`: solo per l'Italia, tra quelle in `CITTA` dentro `index.html`. Si può omettere.
 - `giorno`: il giorno del fatto, non più vecchio di 4 giorni.
+- `ora`: l'ora italiana del fatto, oppure quella di pubblicazione scritta nell'articolo se è dello stesso giorno. Serve a mettere in ordine il feed: cercala sempre per le notizie del feed. Attenzione ai fusi: un orario UTC o americano va convertito. Se la pagina non la dice, si omette: mai inventarla.
 - `feed`: solo per le notizie che vanno anche nel feed. Tutte vanno nella mappa.
-- `argomento`: Istituzioni, Economia, Europa, Mondo, Voto, Scuola, Ambiente, Spazio, Moda, Sport, Trend, Personaggi famosi, Cinema.
-- `disegno`: pal, eco, eu, vote, fashion, sport, trend, star, cinema, space, world.
+- `argomento`: Istituzioni, Economia, Europa, Mondo, Voto, Scuola, Ambiente, Spazio, Musica, Moda, Sport, Trend, Personaggi famosi, Cinema.
+- `disegno`: pal, eco, eu, vote, fashion, music, sport, trend, star, cinema, space, world.
 - `foto` (facoltativa, solo se c'entra davvero): camera, senato, quirinale, euro, nave, sfilata, negozio, stadio, oscar, ariston.
 - `parole`: da 2 a 4, tra quelle che servono per capire **quella** notizia. Una parola già nel glossario (`glos` in `index.html`) si scrive da sola, identica; una nuova con la sua spiegazione.
