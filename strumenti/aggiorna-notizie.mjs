@@ -5,21 +5,22 @@
 //   node strumenti/aggiorna-notizie.mjs nuove.json --prova    controlla soltanto
 //
 // Il file nuove.json è un elenco di notizie come descritto in strumenti/GUIDA-NOTIZIE.md.
-// L'ora di inserimento la mette questo programma: l'app mostra una notizia nel feed per 36 ore e nella
-// mappa per una settimana, poi la sposta in "Notizie passate" per tre giorni, poi non la mostra più.
-// Qui si tolgono dal file le notizie finite e, dopo 36 ore, i testi che servivano solo al feed.
+// L'ora di inserimento la mette questo programma. L'app mostra nel feed le notizie di oggi e di ieri, in
+// ordine di giorno e ora; le più importanti degli altri giorni della settimana vanno in "Ultimi giorni".
+// Nella mappa una notizia resta una settimana, poi va in "Notizie passate" per tre giorni, poi sparisce.
+// Qui si tolgono dal file le notizie finite e, dopo una settimana, i testi che servivano solo al feed.
 // Se anche una sola notizia ha un errore non viene scritto nulla.
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const RADICE = new URL('../', import.meta.url);
 const ARCHIVIO = new URL('data/notizie.json', RADICE);
-const ORE_FEED = 36;
+const GIORNI_FEED = 7; // oggi, ieri e i cinque giorni di "Ultimi giorni"
 const ORE_TOTALI = (7 + 3) * 24;
 const GIORNI_MASSIMI = 4;
 
 export const TEMI = ['Politica', 'Economia', 'Ambiente', 'Diritti', 'Sport', 'Cultura', 'Spazio'];
-export const ARGOMENTI = ['Istituzioni', 'Economia', 'Europa', 'Mondo', 'Voto', 'Scuola', 'Ambiente', 'Spazio', 'Moda', 'Sport', 'Trend', 'Personaggi famosi', 'Cinema'];
-export const DISEGNI = ['pal', 'eco', 'eu', 'vote', 'fashion', 'sport', 'trend', 'star', 'cinema', 'space', 'world'];
+export const ARGOMENTI = ['Istituzioni', 'Economia', 'Europa', 'Mondo', 'Voto', 'Scuola', 'Ambiente', 'Spazio', 'Musica', 'Moda', 'Sport', 'Trend', 'Personaggi famosi', 'Cinema'];
+export const DISEGNI = ['pal', 'eco', 'eu', 'vote', 'fashion', 'music', 'sport', 'trend', 'star', 'cinema', 'space', 'world'];
 
 const pagina = readFileSync(new URL('index.html', RADICE), 'utf8');
 const tratto = (inizio, fine) => {
@@ -34,6 +35,10 @@ const GLOSSARIO = chiavi(tratto('const glos=[', '\n].sort'), /^ \['([^']+)'/gm);
 const mondo = {};
 new Function('window', readFileSync(new URL('lib/world-110m.js', RADICE), 'utf8'))(mondo);
 const PAESI = new Set(mondo.WORLD.objects.countries.geometries.map(g => g.id));
+
+// data e ora italiane, come testo: "2026-12-25T14:30"
+const aRoma = t => new Date(t).toLocaleString('sv-SE', {timeZone: 'Europe/Rome'}).replace(' ', 'T').slice(0, 16);
+const giornoPrima = (giorno, k) => new Date(Date.parse(`${giorno}T12:00:00Z`) - k * 864e5).toISOString().slice(0, 10);
 
 const chiaro = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const titoloDi = n => chiaro([n.titolo, n.evid].filter(Boolean).join(' '));
@@ -71,8 +76,14 @@ function errori(n, ora) {
   else if (giorno > ora + 14 * 36e5) e.push('"giorno" è nel futuro');
   else if (ora - giorno > GIORNI_MASSIMI * 864e5) e.push(`"giorno" è più vecchio di ${GIORNI_MASSIMI} giorni`);
 
+  if (n.ora != null) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(n.ora)) e.push('"ora" deve essere un orario italiano OO:MM');
+    else if (`${n.giorno}T${n.ora}` > aRoma(ora)) e.push('"ora" è nel futuro: serve l’ora della notizia o dell’articolo, non quella di un evento che deve ancora succedere');
+  }
+
   if (n.feed) {
     const f = n.feed;
+    if (n.giorno < giornoPrima(aRoma(ora).slice(0, 10), 1)) e.push('nel feed vanno solo notizie di oggi o di ieri: togli "feed" e lasciala nella mappa');
     uno('feed.argomento', f.argomento, ARGOMENTI);
     uno('feed.disegno', f.disegno, DISEGNI);
     if (f.foto != null) uno('feed.foto', f.foto, FOTO);
@@ -119,7 +130,7 @@ if (sbagliate) { console.error(`\n${sbagliate} notizie da correggere. Non ho scr
 const riepilogo = `${pronte.length} nuove (${pronte.filter(n => n.feed).length} nel feed, ${new Set(pronte.map(n => n.luogo)).size} luoghi), ${tenute.length} ancora in archivio, ${archivio.notizie.length - tenute.length} scadute e tolte.`;
 if (opzione === '--prova') { console.log(`Tutto in ordine: ${riepilogo}`); process.exit(0); }
 const alleggerite = tenute.map(n => {
-  if (!n.feed || ora - Date.parse(n.inserita) < ORE_FEED * 36e5) return n;
+  if (!n.feed || (n.giorno ?? aRoma(n.inserita).slice(0, 10)) > giornoPrima(aRoma(ora).slice(0, 10), GIORNI_FEED)) return n;
   const {feed, ...resto} = n;
   return resto;
 });

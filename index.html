@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="IUNOU">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0d0d12">
-<meta name="description" content="Prototipo interattivo di IUNOU, un'app in stile TikTok che spiega la politica e l'attualità ai ragazzi, anche moda, sport, trend, personaggi famosi e cinema, con parole semplici e in modo neutrale. Si scorrono notizie brevi in verticale, si scorre a destra per la spiegazione della notizia con quiz e ascolto, si consulta il glossario Parole e una mappa del mondo con notizie vere per paese e città.">
+<meta name="description" content="Prototipo interattivo di IUNOU, un'app in stile TikTok che spiega la politica e l'attualità ai ragazzi, anche musica, moda, sport, trend, personaggi famosi e cinema, con parole semplici e in modo neutrale. Si scorrono notizie brevi in verticale, si scorre a destra per la spiegazione della notizia con quiz e ascolto, si consulta il glossario Parole e una mappa del mondo con notizie vere per paese e città.">
 <style>
 @font-face{font-family:Inter;src:url(lib/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Colori pieni, nero, titoli enormi e onde di carta. Tutto piatto: nessuna ombra. */
@@ -149,6 +149,16 @@ a{color:inherit;font-weight:700}
 .defs div{background:var(--k);color:#fff;border-radius:24px;padding:16px 18px}
 .defs dt{font-size:21px;font-weight:900;letter-spacing:-.03em;color:var(--c3)}
 .defs dd{margin:4px 0 0;font-size:16px}
+/* casella "Ultimi giorni": sette righe devono stare in uno schermo piccolo */
+.wk{height:100%;display:flex;flex-direction:column;padding:16px 14px 14px;background:var(--yel);touch-action:none;-webkit-user-select:none;user-select:none}
+.wk h2{font-size:clamp(32px,10vw,42px)}
+.wk>p{margin:4px 0 12px;font-weight:600}
+.wk>div{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.wk button{flex:0 1 92px;min-height:44px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;border-radius:18px;padding:4px 16px;background:var(--k);color:#fff}
+.wk small{font-size:12px;font-weight:800;line-height:1.2;color:var(--c)}
+.wk b{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.16;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-height:700px){.wk{padding-top:12px}.wk h2{font-size:28px}.wk>p{font-size:14px;margin:2px 0 8px}.wk b{font-size:14px}}
+@media(max-height:620px){.wk b{-webkit-line-clamp:1}}
 .nofeed{height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 24px;background:var(--yel)}
 .nofeed h2{font-size:40px;line-height:1}.nofeed p{margin:0;font-size:18px;font-weight:600;max-width:32em}
 .nofeed button{align-self:flex-start;min-height:54px;border-radius:99px;padding:0 24px;background:var(--k);color:#fff;font-weight:800}
@@ -327,6 +337,11 @@ nav button:focus-visible,.bar button:focus-visible{outline-color:#fff;outline-of
  .steer button{width:54px;height:54px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;outline:2px solid #ffffff40;outline-offset:-2px}
  .steer #next svg{transform:rotate(180deg)}
  .steer button:disabled{opacity:.3;cursor:default}
+
+ .wk{border-radius:32px 0 0 0;padding:34px 104px 30px 40px}
+ .wk h2{font-size:min(60px,9vh)}.wk>p{font-size:18px;margin:8px 0 20px}
+ .wk>div{gap:8px;max-width:980px}.wk button{padding:6px 24px}.wk button:hover{outline:3px solid #fff;outline-offset:-3px}
+ .wk b{font-size:20px;-webkit-line-clamp:1}.wk small{font-size:13px}
 
  /* pagine della notizia: una colonna comoda da leggere */
  .pin{max-width:760px;margin:auto;padding:92px 0 120px}
@@ -857,6 +872,9 @@ function art(p,i){
   mid=`${st}<circle cx="318" cy="150" r="58" fill="#ffd21f"/><circle cx="298" cy="136" r="11" fill="#e5b400"/><circle cx="338" cy="172" r="8" fill="#e5b400"/>
    <path d="M0 520 Q210 420 420 520V600H0z" fill="#2fd69b"/>
    <g transform="rotate(18 190 320)"><path d="M150 400 L112 456 V376z M230 400 L268 456 V376z" fill="#ff6fb5"/><path d="M190 150c44 44 52 110 40 260h-80c-12-150-4-216 40-260z" fill="#fff"/><path d="M190 150c22 22 35 49 41 82h-82c6-33 19-60 41-82z" fill="#ff7a2f"/><circle cx="190" cy="284" r="22" fill="#4fc3ff" stroke="#0d0d12" stroke-width="6"/><path d="M168 412h44l-22 66z" fill="#ffd21f"/></g>`;
+ }else if(p.art==='music'){
+  mid=`<circle cx="210" cy="300" r="170" fill="#0d0d12"/>${[146,122,98].map(r=>`<circle cx="210" cy="300" r="${r}" fill="none" stroke="#3b3b48" stroke-width="5"/>`).join('')}<circle cx="210" cy="300" r="66" fill="#ffd21f"/><circle cx="210" cy="300" r="12" fill="#0d0d12"/>
+   <path d="M262 366V196l104-26v158" fill="none" stroke="#b9f23a" stroke-width="20" stroke-linejoin="round"/><ellipse cx="238" cy="368" rx="34" ry="26" fill="#b9f23a"/><ellipse cx="342" cy="330" rx="34" ry="26" fill="#b9f23a"/>`;
  }else if(p.art==='world'){
   mid=`<circle cx="210" cy="290" r="164" fill="#3a22b8"/><path d="M92 220c30-52 82-78 128-84 20 22-8 40-22 60 26 10 22 42-6 50-26 8-20 40-50 38-30-4-34-40-50-64z" fill="#b9f23a"/><path d="M236 236c40-22 98-14 128 12 12 44 4 90-20 128-30 20-50-6-52-40-4-30-40-22-54-46-8-18-12-44-2-54z" fill="#ffd21f"/><path d="M128 330c30-8 60 14 62 44 0 30-20 48-32 68-34-16-66-52-78-92 12-14 30-18 48-20z" fill="#ff6fb5"/>
    <path d="M210 126a164 164 0 0 1 0 328 164 164 0 0 1 0-328" fill="none" stroke="#0d0d12" stroke-width="8"/>`;
@@ -882,31 +900,51 @@ let tab='feed',topic='Tutti',cat='Tutti';
 
 /* ---------- notizie ----------
    Stanno in data/notizie.json, aggiornato a ogni tornata (vedi strumenti/GUIDA-NOTIZIE.md).
-   Da quando è stata inserita, ognuna resta nel feed per 36 ore e sulla mappa per una settimana;
-   poi passa in "Notizie passate" per tre giorni e infine sparisce. */
-const FEED=36*36e5,LIFE=7*864e5,GONE=LIFE+3*864e5;
-let bag=null,ready=[],guest=null,posts=[],news={},cities=[],space=[],past=[],sign='';
+   Nel feed ci sono quelle di oggi e di ieri, dalla più recente alla più vecchia: conta il momento della
+   notizia (giorno e ora), non quello in cui è stata inserita. Delle altre della settimana le più importanti
+   vanno nella casella "Ultimi giorni".
+   Sulla mappa ognuna resta una settimana da quando è stata inserita; poi passa in "Notizie passate" per
+   tre giorni e infine sparisce. */
+const LIFE=7*864e5,GONE=LIFE+3*864e5,WEEK='Ultimi giorni',WEEK_MIN=3,WEEK_MAX=7;
+let bag=null,ready=[],recent=[],week=[],guest=null,posts=[],news={},cities=[],space=[],past=[],sign='';
 const LAND=Object.fromEntries((window.WORLD?WORLD.objects.countries.geometries:[]).map(g=>[g.id,g.properties.n]));
 const MONTHS=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const dayOf=n=>{if(n.data)return n.data;const [y,m,d]=n.giorno.split('-');return `${+d} ${MONTHS[m-1]} ${y}`};
+// giorni e ore sono sempre quelli italiani, come testo: "2026-12-25T14:30" si ordina già da solo
+const romeAt=t=>new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Rome'}).replace(' ','T').slice(0,16);
+const dayBack=k=>{const d=new Date(romeAt(Date.now()).slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-k);return d.toISOString().slice(0,10)};
+// il momento di una notizia: la sua ora se c'è, altrimenti quando è arrivata, ma mai oltre il suo giorno
+const momentOf=n=>{const got=romeAt(n.inserita);if(!n.giorno)return got;if(n.ora)return `${n.giorno}T${n.ora}`;const end=n.giorno+'T23:59';return got<end?got:end};
+const whenOf=n=>{const d=n.giorno;return (d===dayBack(0)?'Oggi':d===dayBack(1)?'Ieri':dayOf(n).replace(/ \d{4}$/,''))+(n.ora?', '+n.ora:'')};
 const titleOf=n=>[n.titolo,n.evid].filter(Boolean).join(' ');
 const placeOf=n=>n.luogo==='spazio'?'Spazio':n.citta||LAND[n.luogo]||n.luogo;
 const linkOf=n=>/^https:\/\//.test(n.url)?esc(n.url):'#';
-const SKY={pal:['#7fb2e6','#f6d9a8'],eco:['#2453b8','#7fa6ea'],eu:['#1d3f94','#3b6fe0'],vote:['#ffcf47','#fff4cc'],fashion:['#ffc2dc','#fff0f6'],sport:['#8fc7f5','#e2f2ff'],trend:['#5b3bd6','#b18cff'],star:['#2a1454','#7a3cc0'],cinema:['#7a1f3a','#d8577a'],space:['#0a0c28','#3a22b8'],world:['#2fd69b','#d0fbec']};
+const SKY={pal:['#7fb2e6','#f6d9a8'],eco:['#2453b8','#7fa6ea'],eu:['#1d3f94','#3b6fe0'],vote:['#ffcf47','#fff4cc'],fashion:['#ffc2dc','#fff0f6'],sport:['#8fc7f5','#e2f2ff'],trend:['#5b3bd6','#b18cff'],star:['#2a1454','#7a3cc0'],cinema:['#7a1f3a','#d8577a'],space:['#0a0c28','#3a22b8'],music:['#3a22b8','#ff6fb5'],world:['#2fd69b','#d0fbec']};
 // la notizia come serve al feed: i testi sono già pronti per l'HTML
 function toPost(n){
  const f=n.feed,ph=PHOTOS[f.foto];
  return {n,id:n.id,v:[...n.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),k:f.argomento,art:f.disegno,sky:SKY[f.disegno]||SKY.vote,
-  nt:esc(n.titolo),nh:esc(n.evid||''),ns:esc(n.sottotitolo),sum:(n.riassunto||[n.sottotitolo]).map(esc),ago:esc(dayOf(n)),src:esc(n.fonte),url:linkOf(n),
+  nt:esc(n.titolo),nh:esc(n.evid||''),ns:esc(n.sottotitolo),sum:(n.riassunto||[n.sottotitolo]).map(esc),ago:esc(dayOf(n)),when:esc(whenOf(n)),src:esc(n.fonte),url:linkOf(n),
   t:esc(f.tema),h:esc(f.domanda),s:esc(f.breve),easy:esc(f.facile),how:esc(f.come),why:esc(f.perche),fact:esc(f.curiosita),
   w:f.parole.map(w=>Array.isArray(w)?w:glos.find(g=>g[0]===w)).filter(Boolean).map(w=>[esc(w[0]),esc(w[1])]),ph:ph&&[f.foto,...ph]};
 }
-// divide l'archivio in feed, mappa e notizie passate, sempre con le più nuove in cima; dice se qualcosa è cambiato
+// le notizie importanti dei giorni prima di ieri: ogni tornata è scritta dalla più alla meno importante,
+// quindi si prende la prima di ogni giorno, poi la seconda, finché la casella è piena
+function pickWeek(list){
+ const place={},seen={};(bag||[]).forEach(n=>{if(n.feed)place[n.id]=seen[n.inserita]=(seen[n.inserita]??-1)+1});
+ const days={};list.forEach(n=>(days[n.giorno]=days[n.giorno]||[]).push(n));
+ const rows=Object.values(days).map(d=>d.sort((a,b)=>place[a.id]-place[b.id]||(a.inserita<b.inserita?1:-1)));
+ const out=[];for(let k=0;out.length<WEEK_MAX&&rows.some(d=>d[k]);k++)rows.forEach(d=>d[k]&&out.length<WEEK_MAX&&out.push(d[k]));
+ return out.length<WEEK_MIN?[]:out.sort(byTime);
+}
+const byTime=(a,b)=>{const x=momentOf(a),y=momentOf(b);return x<y?1:x>y?-1:a.inserita<b.inserita?1:a.inserita>b.inserita?-1:0};
+// divide l'archivio in feed, ultimi giorni, mappa e notizie passate; dice se qualcosa è cambiato
 function sortNews(){
  const now=Date.now(),age=n=>now-Date.parse(n.inserita),all=[...bag||[]].sort((a,b)=>age(a)-age(b)),live=all.filter(n=>age(n)<LIFE);
  past=all.filter(n=>age(n)>=LIFE&&age(n)<GONE);
- ready=live.filter(n=>n.feed&&age(n)<FEED);
- const s=ready.map(n=>n.id).join()+'|'+live.map(n=>n.id).join()+'|'+past.map(n=>n.id).join();if(s===sign)return false;sign=s;
+ const full=all.filter(n=>n.feed&&n.giorno).sort(byTime),from=dayBack(1),first=dayBack(6);
+ ready=full.filter(n=>n.giorno>=from);recent=full.filter(n=>n.giorno<from&&n.giorno>=first);week=pickWeek(recent);
+ const s=dayBack(0)+'|'+week.map(n=>n.id).join()+'|'+ready.map(n=>n.id).join()+'|'+live.map(n=>n.id).join()+'|'+past.map(n=>n.id).join();if(s===sign)return false;sign=s;
  news={};const town={};
  live.forEach(n=>{
   if(n.luogo==='spazio')return;
@@ -922,7 +960,7 @@ function sortNews(){
 /* ---------- palette: sette colori pieni più il nero ---------- */
 const PAL={giallo:'#ffd21f',rosa:'#ff6fb5',lime:'#b9f23a',cielo:'#4fc3ff',arancio:'#ff7a2f',viola:'#b18cff',verde:'#2fd69b'};
 /* colori per argomento: [sfondo, secondo colore, terzo] */
-const TONE={Istituzioni:['#b18cff','#ffd21f','#ff6fb5'],Economia:['#b9f23a','#4fc3ff','#ffd21f'],Europa:['#4fc3ff','#ffd21f','#b18cff'],Mondo:['#2fd69b','#ffd21f','#4fc3ff'],Voto:['#ffd21f','#ff6fb5','#ff7a2f'],Scuola:['#ff7a2f','#ffd21f','#ff6fb5'],Ambiente:['#2fd69b','#b9f23a','#ffd21f'],Moda:['#ff6fb5','#ffd21f','#b18cff'],Sport:['#ff7a2f','#b9f23a','#ffd21f'],Spazio:['#4fc3ff','#b18cff','#ffd21f'],Trend:['#4fc3ff','#ff6fb5','#b9f23a'],'Personaggi famosi':['#ff6fb5','#b9f23a','#ff7a2f'],Cinema:['#b18cff','#ff7a2f','#4fc3ff']};
+const TONE={Istituzioni:['#b18cff','#ffd21f','#ff6fb5'],Economia:['#b9f23a','#4fc3ff','#ffd21f'],Europa:['#4fc3ff','#ffd21f','#b18cff'],Mondo:['#2fd69b','#ffd21f','#4fc3ff'],Voto:['#ffd21f','#ff6fb5','#ff7a2f'],Scuola:['#ff7a2f','#ffd21f','#ff6fb5'],Ambiente:['#2fd69b','#b9f23a','#ffd21f'],Moda:['#ff6fb5','#ffd21f','#b18cff'],Musica:['#b9f23a','#ff6fb5','#b18cff'],Sport:['#ff7a2f','#b9f23a','#ffd21f'],Spazio:['#4fc3ff','#b18cff','#ffd21f'],Trend:['#4fc3ff','#ff6fb5','#b9f23a'],'Personaggi famosi':['#ff6fb5','#b9f23a','#ff7a2f'],Cinema:['#b18cff','#ff7a2f','#4fc3ff']};
 function tone(p){return TONE[p.k]||TONE.Voto}
 const big=matchMedia('(min-width:821px) and (min-height:500px)'); // computer e tablet
 const prefs=load('polis-prefs',{}),lessMotion=matchMedia('(prefers-reduced-motion:reduce)');
@@ -931,34 +969,45 @@ const calm={get matches(){return lessMotion.matches||!!prefs.still}},quiet=calm;
 const paintCalm=()=>document.body.classList.toggle('still',calm.matches);paintCalm();lessMotion.addEventListener('change',paintCalm);
 
 /* ---------- feed ---------- */
-const topics=['Tutti','Istituzioni','Economia','Europa','Mondo','Voto','Scuola','Ambiente','Spazio','Moda','Sport','Trend','Personaggi famosi','Cinema'];
-function drawTopics(){$('topics').innerHTML=topics.filter(t=>t==='Tutti'||posts.some(p=>p.k===t)).map(t=>`<button class="pill" data-topic="${t}" aria-pressed="${t===topic}">${t==='Tutti'?'Oggi':t}</button>`).join('')}
+const ALWAYS=['Musica','Moda']; // queste due si vedono sempre, anche senza notizie nuove
+const topics=['Tutti',WEEK,...ALWAYS,'Istituzioni','Economia','Europa','Mondo','Voto','Scuola','Ambiente','Spazio','Sport','Trend','Personaggi famosi','Cinema'];
+// una categoria mostra oggi e ieri; se lì non ha niente, le sue ultime notizie della settimana
+function ofTopic(t){
+ if(t==='Tutti')return ready;if(t===WEEK)return week;
+ const its=l=>l.filter(n=>n.feed.argomento===t),now=its(ready);return now.length?now:its(recent);
+}
+const shows=t=>t==='Tutti'||ALWAYS.includes(t)||ofTopic(t).length>0;
+function drawTopics(){$('topics').innerHTML=topics.filter(shows).map(t=>`<button class="pill" data-topic="${t}" aria-pressed="${t===topic}">${t==='Tutti'?'Oggi':t}</button>`).join('')}
+// la casella "Ultimi giorni": in fondo alle notizie di oggi e ieri, oppure da sola con il suo tasto in alto
+const weekHTML=()=>`<section class="wk" data-id="wk" aria-label="${WEEK}"><h2>${WEEK}</h2><p>Le notizie più importanti della settimana</p><div>${week.map(n=>{const c=tone({k:n.feed.argomento})[0];return `<button data-week="${esc(n.id)}" style="--c:${c}"><small>${esc(whenOf(n))} · ${esc(n.feed.argomento)}</small><b>${esc(titleOf(n))}</b></button>`}).join('')}</div></section>`;
+const shownNow=()=>[dayBack(0),...ready.map(n=>n.id),WEEK,...week.map(n=>n.id)].join();
 // keep: la notizia (id) da lasciare sullo schermo mentre il feed si ridisegna
 function drawFeed(keep){
- posts=(guest&&!ready.some(n=>n.id===guest.id)?[guest,...ready]:ready).map(toPost);
- if(topic!=='Tutti'&&!posts.some(p=>p.k===topic))topic='Tutti';
- drawTopics();F.shown=ready.map(n=>n.id).join();
- const list=posts.map((p,i)=>[p,i]).filter(([p])=>topic==='Tutti'||p.k===topic);
- $('feed').innerHTML=!list.length?emptyFeed():list.map(([p,i],n)=>`
-<article class="post" data-i="${i}" style="--c:${tone(p)[0]};--c2:${tone(p)[1]};--c3:${tone(p)[2]}">
+ if(!shows(topic))topic='Tutti';
+ const mine=ofTopic(topic);
+ posts=(guest&&!mine.some(n=>n.id===guest.id)?[guest,...mine]:mine).map(toPost);
+ drawTopics();F.shown=shownNow();
+ const list=posts.map((p,i)=>[p,i]),box=week.length&&(topic==='Tutti'||topic===WEEK)?weekHTML():'';
+ $('feed').innerHTML=(topic===WEEK?box:'')+(!list.length?emptyFeed():list.map(([p,i],n)=>`
+<article class="post" data-i="${i}" data-id="${esc(p.id)}" style="--c:${tone(p)[0]};--c2:${tone(p)[1]};--c3:${tone(p)[2]}">
  <div class="deck">
  <div class="pg front">
   <div class="pic">${rings(tone(p),i)}<div class="shape" style="clip-path:url(#sh${n%5})">${p.ph?`<img class="photo" src="img/${p.ph[0]}.jpg" alt="${esc(p.ph[4])}" loading="lazy" draggable="false">`:art(p,i)}</div>${p.ph?`<span class="credit">Foto: ${esc(p.ph[1])} · ${p.ph[2]}</span>`:''}</div>
   <div class="under"><div class="uin">
-   <div class="meta"><span class="tag">${p.k}</span><span>${p.ago} · ${p.src}</span></div>
+   <div class="meta"><span class="tag">${p.k}</span><span>${p.when} · ${p.src}</span></div>
    <h2>${p.nt}${p.nh?` <span>${p.nh}</span>`:''}</h2>
    <p>${p.ns}</p>
    <div class="acts"><button class="go" data-go="1">Leggi la notizia ${ic('arrow',22,2.4)}</button><button data-like="${i}" aria-pressed="${!!liked[p.id]}" aria-label="Mi piace">${ic('heart',24)}</button><button data-save="${i}" aria-pressed="${!!saved[p.id]}" aria-label="Salva">${ic('save',22)}</button></div>
-   ${n||list.length<2?'':`<div class="hint">${ic('up',16,2.4)} <span class="m">Scorri verso l’alto per la prossima notizia</span><span class="d">Rotella o frecce ↑ ↓ per cambiare notizia, → per leggerla</span></div>`}
+   ${n||topic===WEEK||list.length<2?'':`<div class="hint">${ic('up',16,2.4)} <span class="m">Scorri verso l’alto per la prossima notizia</span><span class="d">Rotella o frecce ↑ ↓ per cambiare notizia, → per leggerla</span></div>`}
   </div></div>
  </div>
  </div>
-</article>`).join('');
+</article>`).join(''))+(topic==='Tutti'?box:'');
  seen.disconnect();document.querySelectorAll('.post').forEach(x=>seen.observe(x));
- slideTo(Math.max(0,list.findIndex(([p])=>p.id===keep)),false);fresh();
+ slideTo(Math.max(0,[...$('feed').children].findIndex(x=>x.dataset.id===keep)),false);fresh();
 }
 function emptyFeed(){
- return `<div class="nofeed">${bag?`<h2>Le nuove notizie stanno arrivando</h2><p>Quelle di prima hanno più di 36 ore: le trovi ancora nella mappa.</p><button data-map>Apri la mappa</button>`:F.failed?`<h2>Non riesco a caricare le notizie</h2><p>Controlla la connessione e riprova.</p><button data-retry>Riprova</button>`:`<h2>Carico le notizie…</h2>`}</div>`;
+ return `<div class="nofeed">${bag&&ALWAYS.includes(topic)?`<h2>${topic}: niente di nuovo in questi giorni</h2><p>Le prossime notizie arrivano qui da sole.</p><button data-today>Torna a Oggi</button>`:bag?`<h2>Le nuove notizie stanno arrivando</h2><p>Quelle dei giorni scorsi le trovi ancora nella mappa.</p><button data-map>Apri la mappa</button>`:F.failed?`<h2>Non riesco a caricare le notizie</h2><p>Controlla la connessione e riprova.</p><button data-retry>Riprova</button>`:`<h2>Carico le notizie…</h2>`}</div>`;
 }
 // contorno ondulato: r raggio, a ampiezza, n numero di onde
 function wave(cx,cy,r,a,n,ph){let d='';for(let j=0;j<=120;j++){const t=j/120*Math.PI*2,q=r+a*Math.sin(t*n+ph);d+=(j?'L':'M')+(cx+Math.cos(t)*q).toFixed(3)+' '+(cy+Math.sin(t)*q).toFixed(3)}return d+'Z'}
@@ -987,7 +1036,9 @@ $('topics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]'
 $('feed').addEventListener('click',e=>{
  if(e.target.closest('[data-retry]'))return loadNews();
  if(e.target.closest('[data-map]'))return go('map');
+ if(e.target.closest('[data-today]')){topic='Tutti';return drawFeed()}
  if(performance.now()-ate<350)return;
+ const wk=e.target.closest('[data-week]');if(wk){topic=WEEK;guest=null;drawFeed(wk.dataset.week);spin();snap();return}
  const b=e.target.closest('button'),post=e.target.closest('.post');if(!post)return;
  if(!b){ // tocco su una zona libera: a sinistra si torna indietro, a destra si va avanti
   if(e.target.closest('a,canvas[data-scratch],.know'))return;const r=post.getBoundingClientRect(),st=post._st,at=st?Math.round(st.pos):0;
@@ -1011,6 +1062,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('[data-scratch]')&&e.key.startsWith('Arrow')===false)return;
  if(tab!=='feed'||e.target.tagName==='INPUT')return;
  const ps=$('feed').children,i=F.idx;if(!ps[i])return;
+ if(ps[i].classList.contains('wk')){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();slideTo(i+(e.key==='ArrowDown'?1:-1))}return}
  if(!ps[i].classList.contains('post'))return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
   e.preventDefault();const down=e.key==='ArrowDown';if(!opened(ps[i]))return slideTo(i+(down?1:-1));
@@ -1584,7 +1636,7 @@ new ResizeObserver(()=>{if(!hold&&!slide)feedEl.scrollTop=topOf(F.idx)}).observe
 feedEl.addEventListener('scroll',()=>{if(!slide&&V.on!=='next'&&!(hold&&hold.on==='y')&&Math.abs(feedEl.scrollTop-topOf(F.idx))>1.5&&!(hold&&!hold.on))feedEl.scrollTop=topOf(F.idx)});
 
 feedEl.addEventListener('pointerdown',e=>{
- const post=e.target.closest('.post');if(!post||!e.isPrimary||e.button||e.target.closest('[data-scratch],input'))return;
+ const post=e.target.closest('.post,.wk');if(!post||!e.isPrimary||e.button||e.target.closest('[data-scratch],input'))return;
  cancelAnimationFrame(slide);slide=0;
  hold={post,id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,t:e.timeStamp,v:0,y0:e.clientY,path:[],on:'',from:post._st?Math.round(post._st.pos):0,top:feedEl.scrollTop};lean(e);
 });
@@ -1595,7 +1647,7 @@ addEventListener('pointermove',e=>{
  if(V.on==='out'||V.on==='next'){if(e.pointerType==='mouse')pull(e.clientX,e.clientY,e.timeStamp);return}
  if(!h.on&&e.pointerType==='mouse'&&opened(h.post)){if(!V.st)grab(h.post,h.x,h.y,h.t);if(pull(e.clientX,e.clientY,e.timeStamp)){try{feedEl.setPointerCapture(e.pointerId)}catch(x){}return}}
  if(!h.on){
-  if(Math.abs(dx)>=9&&Math.abs(dx)>=Math.abs(dy)*1.2){h.on='x';story(h.post);cancelAnimationFrame(h.post._st.anim);h.from=h.post._st.pos}
+  if(Math.abs(dx)>=9&&Math.abs(dx)>=Math.abs(dy)*1.2){if(!h.post.classList.contains('post'))return;h.on='x';story(h.post);cancelAnimationFrame(h.post._st.anim);h.from=h.post._st.pos}
   else if(Math.abs(dy)>=12&&Math.abs(dy)>Math.abs(dx)*1.2&&!opened(h.post))h.on='y';
   else return;
   h.x=h.px=e.clientX;h.y=e.clientY;h.path.push([e.timeStamp,e.clientY]);h.t=e.timeStamp;F.drag=true;try{feedEl.setPointerCapture(e.pointerId)}catch(x){}return;
@@ -1624,8 +1676,8 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 // rotella e trackpad: una notizia per gesto, poi si aspetta che il movimento finisca
 let wheelX=0,wheelT=0;const W={sum:0,last:0,start:0,lock:false};
 feedEl.addEventListener('wheel',e=>{
- const now=e.timeStamp,p=current();if(!p||!p.classList.contains('post'))return;
- if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();if(now-wheelT<650)return;wheelX+=e.deltaX;if(Math.abs(wheelX)>50){goPage(p,Math.round(story(p).pos)+Math.sign(wheelX));wheelT=now;wheelX=0}return}
+ const now=e.timeStamp,p=current();if(!p||!p.matches('.post,.wk'))return;
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();if(!p.matches('.post'))return;if(now-wheelT<650)return;wheelX+=e.deltaX;if(Math.abs(wheelX)>50){goPage(p,Math.round(story(p).pos)+Math.sign(wheelX));wheelT=now;wheelX=0}return}
  const idle=now-W.last,inside=opened(p),dir=Math.sign(e.deltaY);W.last=now;
  if(W.lock){if(idle<260||now-W.start<600){e.preventDefault();return}W.lock=false;W.sum=0}
  // dentro una notizia il gesto deve cominciare quando il testo è già al bordo
@@ -1677,8 +1729,8 @@ function refresh(){
  if(sortNews()){
   drawPlaces();stat();wake();
  }
- const p=current(),same=F.shown===ready.map(n=>n.id).join();
- if((!same||!p||!p.classList.contains('post')&&!!ready.length)&&!hold&&!V.st&&!opened(p))drawFeed(p&&F.idx>0&&posts[p.dataset.i]?posts[p.dataset.i].id:''); // chi è sulla prima vede subito le nuove in cima
+ const p=current(),same=F.shown===shownNow();
+ if((!same||!p)&&!hold&&!V.st&&!opened(p))drawFeed(p&&F.idx>0?p.dataset.id:''); // chi è sulla prima vede subito le nuove in cima
 }
 let asked=0;
 async function loadNews(){
